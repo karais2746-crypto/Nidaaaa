@@ -5,7 +5,7 @@ import {Depo} from './depo.js';
 import {kutuphane, Harita} from './harita.js';
 import {fotoHazirla, videoBilgi, Kaydedici, turu, SES_EN_UZUN, SES_EN_KISA, VIDEO_EN_COK, VIDEO_EN_UZUN} from './medya.js';
 
-const SURUM = '0.2.0';
+const SURUM = '0.2.1';
 const el = id => document.getElementById(id);
 
 // ---------------------------------------------------------------------------------------------- çizimler (Simge.java, Logo.java)
@@ -1773,7 +1773,10 @@ async function basla() {
   el('panelYaz').addEventListener('click', () => buyut(false));
   el('ortala').addEventListener('click', () => haritaYap(h => h.ortala(true)));
   el('tarif').addEventListener('click', tarifAc);
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', haritaYenile);
+  // Eski iPhone'larda bu dinleyicinin yalnız eski adı vardır: olmaması uygulamanın açılmasını engellemesin
+  const gorunum = matchMedia('(prefers-color-scheme: dark)');
+  if (gorunum.addEventListener) gorunum.addEventListener('change', haritaYenile);
+  else if (gorunum.addListener) gorunum.addListener(haritaYenile);
   if (window.ResizeObserver) {
     new ResizeObserver(() => haritaYap(h => h.boyut())).observe(el('harita'));
     const olc = new ResizeObserver(() => {

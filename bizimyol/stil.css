@@ -114,6 +114,8 @@ h2 { font-size: 22px; margin: 0; font-weight: 800; }
 .ben .resim-balon { background: var(--ben); color: var(--ben-yazi); }
 .o .resim-balon { background: var(--o); color: var(--o-yazi); }
 .gorsel { display: block; position: relative; width: 100%; aspect-ratio: 1 / .75; background: #39424C; overflow: hidden; color: #fff; }
+/* En-boy oranını bilmeyen eski tarayıcıda görüntünün yeri sabit boyda kalır: balon çökmesin */
+@supports not (aspect-ratio: 1 / 1) { .gorsel { height: 186px; } }
 .gorsel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .gorsel .perde { position: absolute; inset: 0; background: rgba(11, 17, 24, .48); }
 .gorsel .gidis { position: absolute; left: 8px; right: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 11px; font-weight: 700; font-size: 16px; text-align: center; }
