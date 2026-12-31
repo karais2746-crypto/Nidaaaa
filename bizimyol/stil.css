@@ -48,6 +48,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px
 .etiket { display: block; font-weight: 700; font-size: 15px; margin: 18px 0 8px; }
 .not { color: var(--soluk); font-size: 15px; margin: 8px 0 0; }
 .not.uyari { margin-top: 20px; }
+.yazi-dugme { display: block; margin: 16px auto 0; padding: 10px 14px; color: var(--soluk); font-size: 15px; font-weight: 700; text-decoration: underline; }
+.gunluk { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--soluk); background: var(--alan); border-radius: 14px; padding: 12px 14px; margin: 10px 0 0; }
 .not.ortali { text-align: center; margin: 8px 0 18px; min-height: 22px; }
 .hata { color: var(--hata); font-size: 15px; font-weight: 600; margin: 8px 0 0; }
 .aciklama { color: var(--soluk); margin: 10px 0 0; }

@@ -3,7 +3,7 @@
 import {Kod, Eslesme, Kopru, ORTAK, ayarWeb, BellekDepo, NIDA, SAIM, YAZI, SES, FOTO, VIDEO, OLAY} from './kopru.js';
 import {Depo} from './depo.js';
 
-const SURUM = '0.1.1';
+const SURUM = '0.1.2';
 const el = id => document.getElementById(id);
 
 // ---------------------------------------------------------------------------------------------- çizimler (Simge.java, Logo.java)
@@ -89,7 +89,15 @@ let es = 'YOK';
 let baslangic = 0, bagliAni = 0, gizlendi = 0, arkaSaat = null;
 const gunluk = [];
 
+let sonGunluk = '', sonGunlukSayi = 0;
+/** Art arda yinelenen satır tek satırda sayılır: günlük kısa ve okunur kalsın. */
 function gunlukYaz(s) {
+  if (s === sonGunluk && gunluk.length > 0) {
+    gunluk[gunluk.length - 1] = saat(Date.now()) + ' ' + s + ' ×' + ++sonGunlukSayi;
+    return;
+  }
+  sonGunluk = s;
+  sonGunlukSayi = 1;
   gunluk.push(saat(Date.now()) + ' ' + s);
   if (gunluk.length > 300) gunluk.splice(0, 100);
 }
@@ -290,6 +298,8 @@ function cizEsle(bagliAraba) {
     el('esleBaslik').textContent = 'Arabaya ulaşamadım';
     el('esleYazi').textContent = 'Araç ekranında kod sayfası açık kalsın, ikisinde de internet olsun. Sonra yeniden dene.';
     el('esleNeden').textContent = esleUlasti ? 'Bu telefon internete çıktı ama araba yanıt vermedi.' : 'Bu telefon aktarma noktalarına bağlanamadı: internet yok ya da kısıtlı olabilir.';
+    // Sorun bildirirken ekran görüntüsü yetsin: bağlantı günlüğünün sonu (kod ve mesaj yazısı günlükte yoktur)
+    el('esleGunluk').textContent = 'Bizim Yol web ' + SURUM + '\n' + gunluk.slice(-14).join('\n');
   } else {
     const ad = nida(), ek = Ek.e(ad);
     el('esleBaslik').textContent = 'Arabayı bağla';
@@ -579,7 +589,11 @@ async function basla() {
     esleBitir();
     ciz();
   });
+  el('esleAyrinti').addEventListener('click', () => {
+    el('esleGunluk').hidden = !el('esleGunluk').hidden;
+  });
   el('esleYeniden').addEventListener('click', () => {
+    el('esleGunluk').hidden = true;
     es = 'YOK';
     ciz();
     setTimeout(() => el('kod').focus(), 50);
