@@ -3,7 +3,7 @@
 import {Kod, Eslesme, Kopru, ORTAK, ayarWeb, BellekDepo, NIDA, SAIM, YAZI, SES, FOTO, VIDEO, OLAY} from './kopru.js';
 import {Depo} from './depo.js';
 
-const SURUM = '0.1.2';
+const SURUM = '0.1.3';
 const el = id => document.getElementById(id);
 
 // ---------------------------------------------------------------------------------------------- çizimler (Simge.java, Logo.java)
@@ -669,7 +669,7 @@ async function basla() {
   const a = anahtar();
   if (a != null) await kopruKur(a);
   ciz();
-  if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ((location.protocol === 'https:' || location.hostname === 'localhost') && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 basla();
