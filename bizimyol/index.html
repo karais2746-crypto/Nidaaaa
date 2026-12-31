@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bizim Yol</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="Bizim Yol: arabadaki Asistan'la yazışma ve canlı konum.">
+<meta name="theme-color" content="#EDF0F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D131A" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bizim Yol">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="referrer" content="no-referrer">
+<!-- Sayfa yalnız kendi dosyalarını yükler; dışarıya yalnız üç aktarma noktasının web kapısına bağlanır (yerel adresler denemeler içindir). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self' wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 ws://127.0.0.1:* ws://localhost:*; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="preload" href="overpass.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="uygulama">
+
+  <!-- Arabayı bağlama -->
+  <section id="esle" class="sayfa" hidden>
+    <div class="esle-ic">
+      <div class="logo-satir"><span class="logo" id="esleLogo"></span><span class="logo-ad">Bizim Yol</span></div>
+      <h1 id="esleBaslik">Arabayı bağla</h1>
+      <p id="esleYazi" class="aciklama"></p>
+      <div id="esleGiris">
+        <label for="kod" class="etiket">Araç ekranındaki kod</label>
+        <input id="kod" class="kod" type="text" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" placeholder="XXXX XXXX XXXX XXXX" aria-describedby="kodNot">
+        <p id="kodNot" class="not">Araç ekranında karekodun yanındaki 16 harf ve rakam.</p>
+        <p id="kodHata" class="hata" role="alert" hidden>Kod eksik ya da bir harfi yanlış.</p>
+        <button id="bagla" class="buyuk ana" type="button">Bağla</button>
+        <button id="esleVazgec" class="buyuk ikinci" type="button" hidden>Vazgeç</button>
+      </div>
+      <div id="esleBekle" hidden>
+        <div class="donen" aria-hidden="true"></div>
+        <p id="esleDurum" class="not ortali" role="status"></p>
+        <button id="esleIptal" class="buyuk ikinci" type="button">Vazgeç</button>
+      </div>
+      <div id="esleOlmadi" hidden>
+        <p id="esleNeden" class="not"></p>
+        <button id="esleYeniden" class="buyuk ana" type="button">Yeniden dene</button>
+      </div>
+      <p id="kayitUyari" class="not uyari" hidden>Bu tarayıcı kayıt tutmuyor (gizli sekme olabilir). Sayfa kapanınca araba yeniden bağlanmak ister.</p>
+    </div>
+  </section>
+
+  <!-- Yazışma -->
+  <section id="ana" class="sayfa" hidden>
+    <header class="ust">
+      <div class="hap"><span class="logo" id="anaLogo"></span><span class="logo-ad">Bizim Yol</span></div>
+      <button id="ayarAc" class="yuvarlak cam" type="button" aria-label="Ayarlar"></button>
+    </header>
+    <div class="kart" id="kart">
+      <span class="kart-simge" id="kartSimge"></span>
+      <div class="kart-yazi"><div id="baslik" class="kart-baslik">Bizim Yol</div><div id="altBaslik" class="kart-alt"></div></div>
+    </div>
+    <main id="sohbet" class="sohbet" aria-live="polite" aria-label="Yazışma"></main>
+    <footer class="yaz">
+      <textarea id="yazi" rows="1" placeholder="Arabaya yaz" enterkeyhint="send" autocomplete="off" aria-label="Arabaya yaz"></textarea>
+      <button id="gonder" class="yuvarlak koyu" type="button" aria-label="Gönder" disabled></button>
+    </footer>
+  </section>
+
+  <!-- Ayarlar -->
+  <div id="perde" class="perde" hidden></div>
+  <section id="ayar" class="yaprak" role="dialog" aria-modal="true" aria-labelledby="ayarBaslik" hidden>
+    <div class="tutamak" aria-hidden="true"></div>
+    <div class="yaprak-ust"><h2 id="ayarBaslik">Ayarlar</h2><button id="ayarKapat" class="yuvarlak alan" type="button" aria-label="Kapat"></button></div>
+    <div class="yaprak-ic">
+      <div class="durum-satir"><span id="ayarNokta" class="nokta"></span><span id="ayarHal">Bağlantı bekleniyor</span></div>
+      <p class="not kilit"><span id="kilitSimge"></span>Gönderdiklerin arabaya şifreli gider</p>
+
+      <label for="nida" class="etiket">Arabada okunan adın</label>
+      <input id="nida" class="alan-giris" type="text" maxlength="24" autocomplete="off">
+      <p class="not" id="nidaNot"></p>
+
+      <label for="saim" class="etiket">Eşinin adı</label>
+      <input id="saim" class="alan-giris" type="text" maxlength="24" autocomplete="off">
+      <p class="not">Bu telefonda böyle görünür.</p>
+
+      <div id="anaEkran" class="kutu" hidden>
+        <strong>Uygulama gibi kullan</strong>
+        <p id="anaEkranYazi" class="not"></p>
+      </div>
+
+      <button id="temizle" class="satir-dugme" type="button">Sohbeti temizle</button>
+      <button id="yenidenBagla" class="satir-dugme" type="button">Arabayı yeniden bağla</button>
+      <p class="not">Arabada Asistan’ı aç; dişliye, soldaki adına, sonra “Telefon bağla”ya dokun ve çıkan kodu buraya yaz. Yazışman silinmez.</p>
+      <p class="not surum" id="surum"></p>
+    </div>
+  </section>
+
+  <!-- Onay -->
+  <section id="onay" class="yaprak kucuk" role="alertdialog" aria-modal="true" aria-labelledby="onayBaslik" hidden>
+    <h2 id="onayBaslik"></h2>
+    <p id="onayYazi" class="aciklama"></p>
+    <div class="iki"><button id="onayHayir" class="buyuk ikinci" type="button">Vazgeç</button><button id="onayEvet" class="buyuk ana" type="button"></button></div>
+  </section>
+</div>
+<noscript><p style="padding:24px;font-family:sans-serif">Bizim Yol’un çalışması için tarayıcıda JavaScript açık olmalı.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
