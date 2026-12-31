@@ -1,6 +1,0 @@
-/* Yalnız geçici deneme sayfası için */
-.deneme-ad { padding-left: 12px; }
-.deneme-durum { white-space: pre-wrap; font-size: 14px; margin: 4px 4px 10px; }
-.deneme-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
-.deneme-dugmeler .buyuk { width: auto; min-height: 44px; font-size: 15px; padding: 0 14px; }
-#ana.buyuk-deneme .sohbet-yaprak { top: 72%; }

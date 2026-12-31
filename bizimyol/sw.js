@@ -1,6 +1,6 @@
 // Bizim Yol: sayfanın kabuğu internet yokken de açılsın. Önce ağ denenir (yeni sürüm hemen gelir), olmazsa saklanan verilir.
-const AD = 'bizimyol-kabuk-2';
-const KABUK = ['./', 'index.html', 'stil.css', 'app.js', 'kopru.js', 'depo.js', 'overpass.ttf', 'simge.svg', 'simge-180.png', 'simge-192.png', 'simge-512.png', 'simge-maske-512.png', 'manifest.webmanifest'];
+const AD = 'bizimyol-kabuk-3';
+const KABUK = ['./', 'index.html', 'stil.css', 'app.js', 'kopru.js', 'depo.js', 'harita.js', 'medya.js', 'harita-acik.json', 'harita-koyu.json', 'overpass.ttf', 'simge.svg', 'simge-180.png', 'simge-192.png', 'simge-512.png', 'simge-maske-512.png', 'manifest.webmanifest'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(AD).then(c => c.addAll(KABUK)).then(() => self.skipWaiting()));

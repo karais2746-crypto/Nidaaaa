@@ -974,6 +974,8 @@ export class Kopru {
         this.bitti = true;
         clearInterval(this.yoklayici);
         clearTimeout(this.nobetci);
+        clearTimeout(this.gidenSure);
+        this.gidenSon = null;
         for (const h of this.hatlar) {
           clearTimeout(h.yeniden);
           const m = h.m;
@@ -1006,6 +1008,8 @@ export class Kopru {
     this.bitti = true;
     clearInterval(this.yoklayici);
     clearTimeout(this.nobetci);
+    clearTimeout(this.gidenSure);
+    this.gidenSon = null;
     for (const h of this.hatlar) {
       clearTimeout(h.yeniden);
       const m = h.m;
@@ -1315,11 +1319,14 @@ export class Kopru {
   _yap(r) {
     this.sira = this.sira.then(async () => {
       if (this.bitti) return;
+      const t = simdi();
       try {
         await r();
       } catch (e) {
         this.gunluk('HATA ' + (e && e.stack ? e.stack.split('\n').slice(0, 2).join(' ') : e));
       }
+      // Sıradaki işler birbirini bekler: uzun süren biri hepsini geciktirir, hangisi olduğu günlükte görünsün
+      if (simdi() - t > 2000) this.gunluk('yavaş iş ' + (simdi() - t) + ' ms: ' + String(r).replace(/\s+/g, ' ').substring(0, 90));
     });
   }
 
@@ -2018,7 +2025,7 @@ export class Kopru {
       let g = this.giden.get(id);
       if (g == null) this.giden.set(id, g = new Set());
       const l = nesneMi(j) && Array.isArray(j.p) ? j.p : [];
-      const veri = await this.depo.dosyaOku(dosyaAdi(d));
+      const veri = await this._gidenVeri(d);
       for (const o of l) {
         const i = typeof o === 'number' ? Math.trunc(o) : -1;
         if (i < 0 || i >= d.parca) continue;
@@ -2032,6 +2039,21 @@ export class Kopru {
       }
       return;
     }
+  }
+
+  /** Parça parça istenen büyük dosya: her istekte depodan baştan okunmasın diye sonuncusu kısa süre bellekte tutulur. */
+  async _gidenVeri(d) {
+    const ad = dosyaAdi(d), s = this.gidenSon;
+    clearTimeout(this.gidenSure);
+    this.gidenSure = setTimeout(() => {
+      this.gidenSon = null;
+    }, 20000);
+    // Denemelerde (Node) bu bekleme programı açık tutmasın
+    if (this.gidenSure.unref) this.gidenSure.unref();
+    if (s != null && s.ad === ad) return s.veri;
+    const veri = await this.depo.dosyaOku(ad);
+    this.gidenSon = veri == null ? null : {ad, veri};
+    return veri;
   }
 
   async _dosyaBitti(a) {

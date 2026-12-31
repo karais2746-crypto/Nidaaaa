@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
 <meta name="referrer" content="no-referrer">
-<!-- Sayfa yalnız kendi dosyalarını yükler; dışarıya yalnız üç aktarma noktasının web kapısına bağlanır (yerel adresler denemeler içindir). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; connect-src 'self' wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 ws://127.0.0.1:* ws://localhost:*; base-uri 'none'; form-action 'none'; object-src 'none'">
+<!-- Sayfa kendi dosyalarını yükler. Dışarıdan yalnız harita kütüphanesi (özeti denetlenerek) ve harita verisi gelir; yalnız üç aktarma noktasına bağlanılır (yerel adresler denemeler içindir). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/; style-src 'self' https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/; font-src 'self'; img-src 'self' data: blob: https://tiles.openfreemap.org; media-src 'self' blob:; worker-src 'self' blob:; child-src blob:; manifest-src 'self'; connect-src 'self' https://tiles.openfreemap.org wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081 ws://127.0.0.1:* ws://localhost:*; base-uri 'none'; form-action 'none'; object-src 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="simge.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="simge-180.png">
@@ -23,6 +23,7 @@
 </head>
 <body>
 <div id="uygulama">
+  <span id="olcek" class="olcek" aria-hidden="true"></span>
 
   <!-- Arabayı bağlama -->
   <section id="esle" class="sayfa" hidden>
@@ -55,19 +56,43 @@
 
   <!-- Yazışma -->
   <section id="ana" class="sayfa" hidden>
-    <header class="ust">
+    <!-- Canlı harita: kütüphane yüklenince görünür; yüklenemezse yazışma tek başına çalışır -->
+    <div id="harita" class="harita" role="img" aria-label="Arabanın yerini gösteren harita"></div>
+    <div class="ust-gecis" aria-hidden="true"></div>
+    <button id="haritaDokun" class="harita-dokun" type="button" aria-label="Haritayı büyüt"></button>
+    <header class="ust" id="ust">
       <div class="hap"><span class="logo" id="anaLogo"></span><span class="logo-ad">Bizim Yol</span></div>
       <button id="ayarAc" class="yuvarlak cam" type="button" aria-label="Ayarlar"></button>
     </header>
-    <div class="kart" id="kart">
-      <span class="kart-simge" id="kartSimge"></span>
-      <div class="kart-yazi"><div id="baslik" class="kart-baslik">Bizim Yol</div><div id="altBaslik" class="kart-alt"></div></div>
+    <button id="haritaGeri" class="yuvarlak cam harita-geri" type="button" aria-label="Geri" hidden></button>
+    <button id="ortala" class="yuvarlak cam ortala" type="button" aria-label="Arabayı ortala" hidden></button>
+
+    <div id="yaprak" class="sohbet-yaprak">
+      <div class="kart" id="kart">
+        <span class="kart-simge" id="kartSimge"></span>
+        <div class="kart-yazi"><div id="baslik" class="kart-baslik">Bizim Yol</div><div id="altBaslik" class="kart-alt"></div></div>
+        <button id="buyut" class="yuvarlak alan kucuk-dugme" type="button" aria-label="Haritayı büyüt" hidden></button>
+      </div>
+      <main id="sohbet" class="sohbet" aria-live="polite" aria-label="Yazışma"></main>
+      <div id="kayit" class="kayit" hidden>
+        <button id="kayitVazgec" class="yuvarlak alan" type="button" aria-label="Vazgeç"></button>
+        <div class="kayit-orta" role="status" aria-label="Ses kaydediliyor"><span class="kayit-nokta" id="kayitNokta" aria-hidden="true"></span><span id="kayitSure" class="kayit-sure">0:00</span><span id="kayitCubuk" class="cubuklar" aria-hidden="true"></span></div>
+        <button id="kayitGonder" class="yuvarlak mavi" type="button" aria-label="Sesi gönder"></button>
+      </div>
+      <footer class="yaz" id="yazCubugu">
+        <button id="ekle" class="yuvarlak alan" type="button" aria-label="Fotoğraf ya da video ekle"></button>
+        <textarea id="yazi" rows="1" maxlength="600" placeholder="Arabaya yaz" enterkeyhint="send" autocomplete="off" aria-label="Arabaya yaz"></textarea>
+        <button id="gonder" class="yuvarlak koyu" type="button" aria-label="Sesli mesaj kaydet"></button>
+      </footer>
     </div>
-    <main id="sohbet" class="sohbet" aria-live="polite" aria-label="Yazışma"></main>
-    <footer class="yaz">
-      <textarea id="yazi" rows="1" placeholder="Arabaya yaz" enterkeyhint="send" autocomplete="off" aria-label="Arabaya yaz"></textarea>
-      <button id="gonder" class="yuvarlak koyu" type="button" aria-label="Gönder" disabled></button>
-    </footer>
+
+    <!-- Büyük haritanın bilgi paneli -->
+    <div id="panel" class="panel" inert>
+      <div id="pBaslik" class="panel-baslik"></div>
+      <div id="pYer" class="panel-yer"></div>
+      <div class="panel-taze"><span id="pNokta" class="nokta"></span><span id="pTaze"></span></div>
+      <div class="iki"><button id="tarif" class="buyuk ana simgeli genis" type="button"><span id="tarifSimge"></span>Yol tarifi al</button><button id="panelYaz" class="buyuk ikinci simgeli" type="button"><span id="panelYazSimge"></span>Yaz</button></div>
+    </div>
   </section>
 
   <!-- Ayarlar -->
@@ -98,6 +123,39 @@
       <p class="not surum" id="surum"></p>
     </div>
   </section>
+
+  <!-- Fotoğraf ya da video gönderme -->
+  <section id="ekYaprak" class="yaprak kucuk" role="dialog" aria-modal="true" aria-labelledby="ekBaslik" hidden>
+    <h2 id="ekBaslik"></h2>
+    <button id="fotoCekDugme" class="secenek" type="button"><span class="secenek-simge" id="fotoCekSimge"></span>Fotoğraf çek</button>
+    <button id="videoCekDugme" class="secenek" type="button"><span class="secenek-simge" id="videoCekSimge"></span>Video çek</button>
+    <button id="galeriDugme" class="secenek" type="button"><span class="secenek-simge" id="galeriSimge"></span>Galeriden seç</button>
+    <input id="fotoCek" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true" hidden>
+    <input id="videoCek" type="file" accept="video/*" capture="environment" tabindex="-1" aria-hidden="true" hidden>
+    <input id="galeri" type="file" accept="image/*,video/*" multiple tabindex="-1" aria-hidden="true" hidden>
+  </section>
+
+  <!-- Göndermeden önce son bakış: görüntü, altında arabada okunacak not -->
+  <section id="onizle" class="tam sahne" role="dialog" aria-modal="true" aria-label="Göndermeden önce bak" hidden>
+    <div class="sahne-ic" id="onizleGoruntu"></div>
+    <button id="onizleGeri" class="yuvarlak sahne-dugme" type="button" aria-label="Vazgeç"></button>
+    <div class="onizle-alt">
+      <div id="onizleSira" class="onizle-sira" hidden></div>
+      <p id="onizleBilgi" class="onizle-bilgi"></p>
+      <div class="onizle-satir">
+        <textarea id="onizleNot" rows="1" maxlength="300" placeholder="Not ekle, arabada okunur" enterkeyhint="done" autocomplete="off" aria-label="Not"></textarea>
+        <button id="onizleGonder" class="yuvarlak turuncu" type="button" aria-label="Gönder"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fotoğraf ya da video, büyük -->
+  <section id="buyukGoruntu" class="tam sahne" role="dialog" aria-modal="true" aria-label="Görüntü" hidden>
+    <div class="sahne-ic" id="buyukIc"></div>
+    <button id="buyukKapat" class="yuvarlak sahne-dugme" type="button" aria-label="Kapat"></button>
+  </section>
+
+  <div id="bildiri" class="bildiri" role="status" hidden></div>
 
   <!-- Onay -->
   <section id="onay" class="yaprak kucuk" role="alertdialog" aria-modal="true" aria-labelledby="onayBaslik" hidden>

@@ -421,6 +421,15 @@ export class Harita {
   _kare(z) {
     this.kare = 0;
     if (!this.acik || this.son == null || this.bitti) return;
+    try {
+      this._kareCiz(z);
+    } catch (e) {
+      // Beklenmeyen bir harita hatası uygulamayı durdurmasın: günlüğe yazılır, çizim bir sonraki haberde yeniden denenir
+      if (this.iz.hata) this.iz.hata('çizim: ' + String(e && e.message || e).substring(0, 160));
+    }
+  }
+
+  _kareCiz(z) {
     const dt = this.sonKare === 0 ? 0.016 : Math.min(0.1, (z - this.sonKare) / 1000);
     this.sonKare = z;
     const o = this.sure === 0 ? 1 : Math.max(0, Math.min(1, (z - this.t0) / this.sure));
