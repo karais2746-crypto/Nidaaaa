@@ -4,7 +4,7 @@ import { AYAR } from './ayar.js?v=1';
 const OTURUM_YERI = 'asistan.oturum';
 
 export class ArkaHata extends Error {
-  /** kod: ayarsiz | ag | bilgi-yanlis | kayitli | sifre-zayif | eposta-gecersiz | onay-bekliyor | posta-gitmez | engelli | kayit-kapali | cok-istek | oturum-yok | yetki-yok | konu-yok | gecersiz | sunucu */
+  /** kod: ayarsiz | ag | bilgi-yanlis | kayitli | sifre-zayif | eposta-gecersiz | onay-bekliyor | posta-gitmez | engelli | kayit-kapali | cok-istek | oturum-yok | yetki-yok | konu-yok | gecersiz | kullanici-yok | yonetici-korunur | foto-kaldi | sunucu */
   constructor(kod, ileti) {
     super(ileti || kod);
     this.kod = kod;
@@ -76,7 +76,7 @@ const HATA_KODLARI = {
 };
 
 /** Veri tabanındaki işlevlerin kendi verdiği hatalar (raise exception '…'). */
-const ISLEV_HATALARI = new Set(['engelli', 'cok-istek', 'yetki-yok', 'konu-yok', 'gecersiz']);
+const ISLEV_HATALARI = new Set(['engelli', 'cok-istek', 'yetki-yok', 'konu-yok', 'gecersiz', 'kullanici-yok', 'yonetici-korunur', 'foto-kaldi']);
 
 async function istek(yol, { yontem = 'GET', govde, dosya, jeton, basliklar = {}, dosyaDon = false } = {}) {
   if (!ayarli()) throw new ArkaHata('ayarsiz');
@@ -227,6 +227,10 @@ export async function cikisYap() {
 export async function profilim() {
   const j = await jeton();
   const satirlar = await istek('/rest/v1/profiller?select=id,ad,rol,durum,olusturma&id=eq.' + encodeURIComponent(bellek.kullanici.id), { jeton: j });
+  if (Array.isArray(satirlar) && satirlar.length === 0) {
+    yaz(null); // hesap silinmiş: bu tarayıcıdaki oturum da biter
+    throw new ArkaHata('oturum-yok');
+  }
   if (!Array.isArray(satirlar) || satirlar.length !== 1) throw new ArkaHata('sunucu', 'profil bulunamadı');
   return satirlar[0];
 }
@@ -285,3 +289,17 @@ export async function fotoYukle(jpeg) {
   return yol;
 }
 export const fotoAl = async (yol) => istek('/storage/v1/object/authenticated/destek/' + yol, { jeton: await jeton(), dosyaDon: true });
+
+// ------------------------------------------------------------------ yönetici: kullanıcılar
+
+export const kullanicilar = async () => liste(await islev('kullanici_listesi', {}));
+export const kullaniciDurumu = (id, durum) => islev('kullanici_durum', { p_id: id, p_durum: durum });
+
+/** Hesabı kalıcı siler: önce fotoğrafları depodan, sonra hesabı ve yazışmaları. Yarıda kalırsa yeniden çağrılabilir. */
+export async function kullaniciSil(id) {
+  const fotolar = liste(await islev('kullanici_fotolari', { p_id: id }));
+  for (let i = 0; i < fotolar.length; i += 100) {
+    await istek('/storage/v1/object/destek', { yontem: 'DELETE', govde: { prefixes: fotolar.slice(i, i + 100) }, jeton: await jeton() });
+  }
+  await islev('kullanici_sil', { p_id: id });
+}
