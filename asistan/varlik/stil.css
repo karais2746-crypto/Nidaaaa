@@ -113,6 +113,7 @@ svg { display: block; }
 .dalga span:nth-child(1) { height: 45%; } .dalga span:nth-child(2) { height: 90%; } .dalga span:nth-child(3) { height: 60%; }
 .dalga span:nth-child(4) { height: 100%; } .dalga span:nth-child(5) { height: 50%; } .dalga span:nth-child(6) { height: 75%; } .dalga span:nth-child(7) { height: 35%; }
 .gostergeler { flex: 0 1 270px; min-width: 0; display: grid; gap: 14px; }
+@media (max-width: 719px) { .gostergeler { flex: 1 1 100%; } }
 .gosterge { border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.05); border-radius: 18px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .gosterge.alta { align-items: flex-end; }
 .gosterge .ad { display: block; color: #A7B1C0; font-size: 14px; margin-bottom: 4px; }
