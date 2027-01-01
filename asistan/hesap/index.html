@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistan · Hesabım</title>
+<meta name="description" content="Asistan hesabına giriş yap ya da yeni hesap aç.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://mwzlpsuuttehchjedgvu.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../varlik/simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../varlik/simge-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../varlik/stil.css?v=5">
+</head>
+<body class="portal hesap">
+
+<header class="portal-ust">
+<div class="ic">
+<div class="portal-marka">
+<a class="marka" href="../" aria-label="Asistan tanıtım sayfası">
+<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1F5FE0"/><path d="M14.5 33.5L24 14l9.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30.2" r="2.8" fill="#8CF3F7"/></svg>
+<span class="marka-ad">Asistan</span>
+</a>
+<span class="bolum-adi">Hesabım</span>
+</div>
+<a class="dugme kucuk ikinci" href="../destek/">Destek merkezi</a>
+</div>
+</header>
+
+<noscript><p class="js-yok">Hesap sayfası için tarayıcında JavaScript açık olmalı.</p></noscript>
+
+<main class="portal-govde hesap-govde">
+
+<!-- yükleniyor -->
+<section class="hesap-kart orta" data-hal="yukleniyor">
+<svg class="donen" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1F5FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+<p>Yükleniyor…</p>
+</section>
+
+<!-- arka hizmet henüz bağlanmadı -->
+<section class="hesap-kart" data-hal="ayarsiz" hidden>
+<span class="durum-etiketi">Hazırlanıyor</span>
+<h1 tabindex="-1">Hesaplar çok yakında</h1>
+<p>Kayıt ve giriş şu an açık değil. Kısa süre sonra yeniden dene.</p>
+<a class="dugme ikinci" href="../">Tanıtım sayfasına dön</a>
+</section>
+
+<!-- giriş -->
+<section class="hesap-kart" data-hal="giris" hidden>
+<h1 tabindex="-1">Giriş yap</h1>
+<p class="ust-not">Asistan hesabınla giriş yap.</p>
+<form id="giris-form" novalidate>
+<label class="alan"><span>E-posta</span><input type="email" id="giris-eposta" name="eposta" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required></label>
+<label class="alan"><span>Şifre</span><input type="password" id="giris-sifre" name="sifre" autocomplete="current-password" required></label>
+<p class="form-hata" id="giris-hata" role="alert" hidden></p>
+<button type="submit" class="dugme" id="giris-dugme">Giriş yap</button>
+</form>
+<p class="gecis">Hesabın yok mu? <button type="button" class="yazi-dugme" data-git="kayit">Kayıt ol</button></p>
+</section>
+
+<!-- kayıt -->
+<section class="hesap-kart" data-hal="kayit" hidden>
+<h1 tabindex="-1">Kayıt ol</h1>
+<p class="ust-not">Destek hattına yazmak için bir hesap aç.</p>
+<form id="kayit-form" novalidate>
+<label class="alan"><span>Adın</span><input type="text" id="kayit-ad" name="ad" autocomplete="name" maxlength="60" required></label>
+<label class="alan"><span>E-posta</span><input type="email" id="kayit-eposta" name="eposta" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required></label>
+<label class="alan"><span>Şifre</span><input type="password" id="kayit-sifre" name="sifre" autocomplete="new-password" minlength="8" required><small>En az 8 karakter.</small></label>
+<p class="form-hata" id="kayit-hata" role="alert" hidden></p>
+<button type="submit" class="dugme" id="kayit-dugme">Kayıt ol</button>
+</form>
+<p class="kucuk-not">Adın, e-postan ve destek yazışmaların saklanır. Ayrıntısı: <a href="../gizlilik/">Gizlilik</a></p>
+<p class="gecis">Zaten hesabın var mı? <button type="button" class="yazi-dugme" data-git="giris">Giriş yap</button></p>
+</section>
+
+<!-- e-posta onayı bekleniyor -->
+<section class="hesap-kart" data-hal="onay" hidden>
+<span class="durum-etiketi">Bir adım kaldı</span>
+<h1 tabindex="-1">E-postanı onayla</h1>
+<p>Sana bir onay bağlantısı gönderdik. Bağlantıya dokunduktan sonra buradan giriş yap.</p>
+<button type="button" class="dugme" data-git="giris">Giriş yap</button>
+</section>
+
+<!-- hesabım -->
+<section class="hesabim" data-hal="hesap" hidden>
+<div class="hesap-ust">
+<span class="bas-harf" id="bas-harf" aria-hidden="true"></span>
+<div class="kim">
+<h1 tabindex="-1" id="merhaba">Merhaba</h1>
+<p><span id="hesap-eposta"></span><span class="rol-rozet" id="rol-rozet" hidden>Yönetici</span></p>
+</div>
+</div>
+<div class="uyari" id="engel-uyari" hidden>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3L12 4zM12 10v4.5M12 17.4h.01"/></svg>
+<span><b>Hesabın durduruldu.</b>Destek hattını kullanamazsın.</span>
+</div>
+<div class="hesap-kutular">
+<article class="yol" id="kutu-destek">
+<span class="simge-kutu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F5FE0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4V5z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg></span>
+<span class="etiket hazirlik">Hazırlanıyor</span>
+<h2>Destek hattı</h2>
+<p>Destek ekibine buradan yazacaksın. Çok yakında açılıyor.</p>
+</article>
+<article class="yol" id="kutu-yonetici" hidden>
+<span class="simge-kutu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F5FE0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.6-7 9.5-4.1-1.9-7-5.2-7-9.5V6l7-3z"/><path d="M9 12.2l2.2 2.2L15.2 10"/></svg></span>
+<span class="etiket hazirlik">Hazırlanıyor</span>
+<h2>Yönetici paneli</h2>
+<p>Destek hattı, kullanıcılar ve sürümler buradan yönetilecek.</p>
+</article>
+</div>
+<form class="hesap-kart dar" id="ad-form" novalidate>
+<h2>Hesap bilgileri</h2>
+<label class="alan"><span>Adın</span><input type="text" id="ad" name="ad" autocomplete="name" maxlength="60" required></label>
+<p class="form-hata" id="ad-hata" role="alert" hidden></p>
+<div class="satir">
+<button type="submit" class="dugme kucuk" id="ad-kaydet">Kaydet</button>
+<span class="kayit-durum" id="ad-durum" role="status"></span>
+</div>
+</form>
+<div class="satir">
+<button type="button" class="dugme ikinci" id="cikis">Çıkış yap</button>
+</div>
+</section>
+
+<!-- hata: sunucuya ulaşılamadı -->
+<section class="hesap-kart" data-hal="hata" hidden>
+<span class="durum-etiketi kirmizi">Olmadı</span>
+<h1 tabindex="-1">Hesabına ulaşamadım</h1>
+<p id="hata-yazi">İnternetini kontrol et, sonra yeniden dene.</p>
+<div class="satir">
+<button type="button" class="dugme" id="yeniden">Yeniden dene</button>
+<button type="button" class="dugme ikinci" id="hata-cikis">Çıkış yap</button>
+</div>
+</section>
+
+</main>
+
+<footer class="ic alt">
+<span class="marka">
+<svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1F5FE0"/><path d="M14.5 33.5L24 14l9.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30.2" r="2.8" fill="#8CF3F7"/></svg>
+<span class="marka-ad">Asistan</span>
+</span>
+<a class="alt-baglanti" href="../gizlilik/">Gizlilik</a>
+<span>Bağımsız bir uygulamadır. Chery ile bağlantısı yoktur.</span>
+</footer>
+
+<script type="module" src="../varlik/hesap.js?v=5"></script>
+</body>
+</html>
