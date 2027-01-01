@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
-<link rel="stylesheet" href="../varlik/stil.css?v=6">
+<link rel="stylesheet" href="../varlik/stil.css?v=7">
 </head>
 <body class="portal hesap">
 
@@ -100,15 +100,17 @@
 <div class="hesap-kutular">
 <article class="yol" id="kutu-destek">
 <span class="simge-kutu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F5FE0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H10l-6 4V5z"/><path d="M8.5 9.5h7M8.5 12.5h4"/></svg></span>
-<span class="etiket hazirlik">Hazırlanıyor</span>
+<span class="etiket yeni" id="destek-okunmamis" hidden></span>
 <h2>Destek hattı</h2>
-<p>Destek ekibine buradan yazacaksın. Çok yakında açılıyor.</p>
+<p>Sorununu yaz, fotoğraf ekle, cevabını aynı yerde oku.</p>
+<a class="dugme" id="destek-ac" href="../hat/">Destek hattını aç</a>
 </article>
 <article class="yol" id="kutu-yonetici" hidden>
 <span class="simge-kutu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F5FE0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.6-7 9.5-4.1-1.9-7-5.2-7-9.5V6l7-3z"/><path d="M9 12.2l2.2 2.2L15.2 10"/></svg></span>
-<span class="etiket hazirlik">Hazırlanıyor</span>
+<span class="etiket yeni" id="yonetici-okunmamis" hidden></span>
 <h2>Yönetici paneli</h2>
-<p>Destek hattı, kullanıcılar ve sürümler buradan yönetilecek.</p>
+<p>Gelen yazışmaları oku ve cevapla. Kullanıcılar ve sürümler de buraya gelecek.</p>
+<a class="dugme ikinci" id="yonetici-ac" href="../yonetici/">Paneli aç</a>
 </article>
 </div>
 <form class="hesap-kart dar" id="ad-form" novalidate>
@@ -147,6 +149,6 @@
 <span>Bağımsız bir uygulamadır. Chery ile bağlantısı yoktur.</span>
 </footer>
 
-<script type="module" src="../varlik/hesap.js?v=5"></script>
+<script type="module" src="../varlik/hesap.js?v=7"></script>
 </body>
 </html>

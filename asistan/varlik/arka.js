@@ -4,7 +4,7 @@ import { AYAR } from './ayar.js?v=1';
 const OTURUM_YERI = 'asistan.oturum';
 
 export class ArkaHata extends Error {
-  /** kod: ayarsiz | ag | bilgi-yanlis | kayitli | sifre-zayif | eposta-gecersiz | onay-bekliyor | posta-gitmez | engelli | kayit-kapali | cok-istek | oturum-yok | yetki-yok | sunucu */
+  /** kod: ayarsiz | ag | bilgi-yanlis | kayitli | sifre-zayif | eposta-gecersiz | onay-bekliyor | posta-gitmez | engelli | kayit-kapali | cok-istek | oturum-yok | yetki-yok | konu-yok | gecersiz | sunucu */
   constructor(kod, ileti) {
     super(ileti || kod);
     this.kod = kod;
@@ -26,11 +26,14 @@ function oku() {
   return null;
 }
 
+let saklanamadi = false;
 function yaz(o) {
+  saklanamadi = false;
   try {
     if (o) localStorage.setItem(OTURUM_YERI, JSON.stringify(o));
     else localStorage.removeItem(OTURUM_YERI);
   } catch {
+    saklanamadi = true;
     /* saklanamazsa oturum yalnız bu sayfa açıkken sürer */
   }
   bellek = o;
@@ -72,7 +75,10 @@ const HATA_KODLARI = {
   user_not_found: 'oturum-yok',
 };
 
-async function istek(yol, { yontem = 'GET', govde, jeton, basliklar = {} } = {}) {
+/** Veri tabanındaki işlevlerin kendi verdiği hatalar (raise exception '…'). */
+const ISLEV_HATALARI = new Set(['engelli', 'cok-istek', 'yetki-yok', 'konu-yok', 'gecersiz']);
+
+async function istek(yol, { yontem = 'GET', govde, dosya, jeton, basliklar = {}, dosyaDon = false } = {}) {
   if (!ayarli()) throw new ArkaHata('ayarsiz');
   let y;
   try {
@@ -81,10 +87,10 @@ async function istek(yol, { yontem = 'GET', govde, jeton, basliklar = {} } = {})
       headers: {
         apikey: AYAR.anahtar,
         ...(jeton ? { Authorization: 'Bearer ' + jeton } : {}),
-        ...(govde !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(dosya ? { 'Content-Type': dosya.type } : govde !== undefined ? { 'Content-Type': 'application/json' } : {}),
         ...basliklar,
       },
-      body: govde !== undefined ? JSON.stringify(govde) : undefined,
+      body: dosya || (govde !== undefined ? JSON.stringify(govde) : undefined),
       cache: 'no-store',
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
@@ -92,8 +98,13 @@ async function istek(yol, { yontem = 'GET', govde, jeton, basliklar = {} } = {})
   } catch {
     throw new ArkaHata('ag');
   }
-  let veri = null;
-  const metin = await y.text();
+  let veri = null, metin;
+  try {
+    if (y.ok && dosyaDon) return await y.blob();
+    metin = await y.text();
+  } catch {
+    throw new ArkaHata('ag');
+  }
   if (metin) {
     try {
       veri = JSON.parse(metin);
@@ -103,7 +114,7 @@ async function istek(yol, { yontem = 'GET', govde, jeton, basliklar = {} } = {})
   }
   if (y.ok) return veri;
   const ham = (veri && (veri.error_code || veri.code || veri.error)) || '';
-  let kod = HATA_KODLARI[ham];
+  let kod = ham === 'P0001' && ISLEV_HATALARI.has(veri.message) ? veri.message : HATA_KODLARI[ham];
   if (!kod) {
     if (y.status === 429) kod = 'cok-istek';
     else if (y.status === 401) kod = 'oturum-yok';
@@ -115,27 +126,46 @@ async function istek(yol, { yontem = 'GET', govde, jeton, basliklar = {} } = {})
   throw new ArkaHata(kod, String(ham || y.status));
 }
 
+/** Başka sekmede yenilenen ya da kapatılan oturumu bu sekmeye de alır (yenileme jetonu tek kullanımlıktır). */
+function esitle() {
+  try {
+    localStorage.getItem(OTURUM_YERI);
+  } catch {
+    return; // depo kapalı: oturum yalnız bu sayfada
+  }
+  const o = oku();
+  if (o || !saklanamadi) bellek = o;
+}
+
+/** Aynı anda açık sekmelerden yalnız biri yenilesin. */
+const sirayla = (is) => (navigator.locks ? navigator.locks.request('asistan.oturum', is) : is());
+
 /** Süresi dolmak üzereyse yenilenmiş, geçerli bir erişim jetonu verir; oturum yoksa hata atar. */
 let yenileme = null;
 async function jeton() {
+  esitle();
   if (!bellek) throw new ArkaHata('oturum-yok');
   if (bellek.bitis - Date.now() > 60_000) return bellek.erisim;
-  if (!yenileme) {
-    const eski = bellek.yenileme;
-    yenileme = istek('/auth/v1/token?grant_type=refresh_token', { yontem: 'POST', govde: { refresh_token: eski } })
-      .then((y) => {
-        yaz(oturumdan(y));
-      })
-      .catch((e) => {
-        // Geçici sorunlarda (ağ, yoğunluk, sunucu) oturum durur, sonra yeniden denenir; yenileme reddedildiyse oturum bitmiştir
-        if (e.kod === 'ag' || e.kod === 'cok-istek' || e.kod === 'sunucu') throw e;
-        yaz(null);
-        throw new ArkaHata('oturum-yok');
-      })
-      .finally(() => {
-        yenileme = null;
-      });
-  }
+  yenileme ||= sirayla(async () => {
+    esitle();
+    if (!bellek) throw new ArkaHata('oturum-yok');
+    if (bellek.bitis - Date.now() > 60_000) return; // sıra beklerken başka sekme yenilemiş
+    try {
+      yaz(oturumdan(await istek('/auth/v1/token?grant_type=refresh_token', { yontem: 'POST', govde: { refresh_token: bellek.yenileme } })));
+    } catch (e) {
+      // Geçici sorunlarda (ağ, yoğunluk, sunucu) oturum durur, sonra yeniden denenir; yenileme reddedildiyse oturum bitmiştir
+      if (e.kod === 'ag' || e.kod === 'cok-istek' || e.kod === 'sunucu') throw e;
+      // Başka sekmenin az önce yenilediği oturum bu sekmeye biraz geç ulaşabilir: kısa bir süre beklenip yeniden bakılır
+      const eski = bellek.yenileme;
+      await new Promise((tamam) => setTimeout(tamam, 500));
+      esitle();
+      if (bellek && bellek.yenileme !== eski) return;
+      yaz(null);
+      throw new ArkaHata('oturum-yok');
+    }
+  }).finally(() => {
+    yenileme = null;
+  });
   await yenileme;
   if (!bellek) throw new ArkaHata('oturum-yok');
   return bellek.erisim;
@@ -212,3 +242,46 @@ export async function adDegistir(ad) {
   if (!Array.isArray(satirlar) || satirlar.length !== 1) throw new ArkaHata('sunucu', 'ad kaydedilemedi');
   return satirlar[0];
 }
+
+// ------------------------------------------------------------------ destek hattı
+
+const islev = async (ad, govde) => istek('/rest/v1/rpc/' + ad, { yontem: 'POST', govde, jeton: await jeton() });
+const liste = (v) => {
+  if (!Array.isArray(v)) throw new ArkaHata('sunucu');
+  return v;
+};
+
+/** Kullanıcının kendi konuları, en yenisi önce. */
+export async function konularim() {
+  const j = await jeton();
+  return liste(await istek('/rest/v1/destek_konular?select=id,baslik,durum,ozet,son_yazan_yonetici,okunmamis:kullanici_okunmamis,son_mesaj&kullanici=eq.' + encodeURIComponent(bellek.kullanici.id) + '&order=son_mesaj.desc&limit=100', { jeton: j }));
+}
+
+/** Yöneticinin gelen kutusu: bütün konular, yazanın adı ve e-postasıyla. */
+export const gelenler = async () => liste(await islev('destek_gelenler', {}));
+
+/** Konunun mesajları; `sonra` verilirse yalnız o numaradan sonrakiler. */
+export async function mesajlar(konu, sonra = 0) {
+  return liste(await istek(`/rest/v1/destek_mesajlar?select=id,yonetici,metin,foto,zaman&konu=eq.${encodeURIComponent(konu)}&id=gt.${Number(sonra)}&order=id.asc&limit=1000`, { jeton: await jeton() }));
+}
+
+export const konuAc = ({ baslik, metin, foto, istemci }) => islev('destek_konu_ac', { p_baslik: baslik, p_metin: metin, p_foto: foto, p_istemci: istemci });
+export const mesajYaz = ({ konu, metin, foto, istemci, yonetici }) => islev('destek_yaz', { p_konu: konu, p_metin: metin, p_foto: foto, p_istemci: istemci, p_yonetici: yonetici });
+export const okudum = (konu, son, yonetici) => islev('destek_okudum', { p_konu: konu, p_son: son, p_yonetici: yonetici });
+export const konuDurumu = (konu, durum) => islev('destek_durum', { p_konu: konu, p_durum: durum });
+
+/** Okunmamış konu sayısı (yöneticide gelen kutusunun, kullanıcıda kendi konularının). */
+export async function okunmamislar(yonetici) {
+  const j = await jeton();
+  const suz = yonetici ? 'yonetici_okunmamis=is.true' : 'kullanici_okunmamis=is.true&kullanici=eq.' + encodeURIComponent(bellek.kullanici.id);
+  return liste(await istek('/rest/v1/destek_konular?select=id&limit=300&' + suz, { jeton: j })).length;
+}
+
+/** Fotoğrafı kapalı depoya yükler, dosyanın yolunu verir. */
+export async function fotoYukle(jpeg) {
+  const j = await jeton();
+  const yol = bellek.kullanici.id + '/' + crypto.randomUUID() + '.jpg';
+  await istek('/storage/v1/object/destek/' + yol, { yontem: 'POST', dosya: jpeg, jeton: j });
+  return yol;
+}
+export const fotoAl = async (yol) => istek('/storage/v1/object/authenticated/destek/' + yol, { jeton: await jeton(), dosyaDon: true });

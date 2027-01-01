@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Asistan · Destek hattı</title>
+<meta name="description" content="Asistan destek ekibine yaz, cevabını oku.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://mwzlpsuuttehchjedgvu.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../varlik/simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../varlik/simge-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../varlik/stil.css?v=7">
+</head>
+<body class="portal yazisma-sayfa" data-taraf="kullanici">
+
+<header class="portal-ust">
+<div class="ic">
+<div class="portal-marka">
+<a class="marka" href="../" aria-label="Asistan tanıtım sayfası">
+<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1F5FE0"/><path d="M14.5 33.5L24 14l9.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30.2" r="2.8" fill="#8CF3F7"/></svg>
+<span class="marka-ad">Asistan</span>
+</a>
+<span class="bolum-adi">Destek hattı</span>
+</div>
+<a class="hesap-baglanti" href="../hesap/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 19.6c.9-3.5 3.7-5.4 7.2-5.4s6.3 1.9 7.2 5.4"/></svg><span>Hesabım</span></a>
+</div>
+</header>
+
+<noscript><p class="js-yok">Bu sayfa için tarayıcında JavaScript açık olmalı.</p></noscript>
+
+<main class="yazisma-govde">
+
+<!-- yükleniyor -->
+<section class="hesap-kart orta" data-hal="yukleniyor">
+<svg class="donen" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1F5FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+<p>Yükleniyor…</p>
+</section>
+
+<section class="hesap-kart" data-hal="kapi" hidden>
+<h1 tabindex="-1">Önce giriş yap</h1>
+<p>Destek hattına hesabınla yazarsın; cevap da hesabına gelir.</p>
+<div class="satir">
+<a class="dugme" href="../hesap/?donus=hat">Giriş yap</a>
+<a class="dugme ikinci" href="../hesap/?donus=hat#kayit">Kayıt ol</a>
+</div>
+</section>
+
+<section class="hesap-kart" data-hal="yetkisiz" hidden>
+<h1 tabindex="-1">Hesabın durduruldu</h1>
+<p>Destek hattını kullanamazsın.</p>
+<a class="dugme ikinci" href="../hesap/">Hesabıma dön</a>
+</section>
+
+<section class="hesap-kart" data-hal="hata" hidden>
+<span class="durum-etiketi kirmizi">Olmadı</span>
+<h1 tabindex="-1">Yazışmalara ulaşamadım</h1>
+<p id="hata-yazi"></p>
+<button type="button" class="dugme" id="yeniden">Yeniden dene</button>
+</section>
+
+<div class="yazisma" id="yazisma" data-hal="yazisma" data-gorunum="liste" hidden>
+<section class="konular" aria-label="Konular">
+<div class="konular-ust">
+<h1 tabindex="-1">Destek hattı</h1>
+<a class="dugme kucuk" id="yeni-ac" href="#yeni">Yeni konu</a>
+</div>
+<ul id="konu-listesi"></ul>
+<p class="bos-not" id="liste-bos" hidden></p>
+</section>
+
+<div class="panolar">
+<section class="pano bos-pano" data-pano="bos"><p>Okumak için bir konu seç.</p></section>
+
+<section class="pano konu" data-pano="konu" aria-labelledby="konu-baslik" hidden>
+<div class="pano-ust">
+<a class="geri" href="#" aria-label="Konulara dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<div class="konu-kim"><h2 id="konu-baslik" tabindex="-1"></h2><p id="konu-alt"></p></div>
+</div>
+<div class="mesaj-alani" id="mesaj-alani" tabindex="0" role="log" aria-label="Mesajlar"><ol id="mesajlar"></ol></div>
+<form id="yaz-form" class="yaz-form" novalidate>
+<p class="form-hata" id="yaz-hata" role="alert" hidden></p>
+<div class="foto-ek" id="yaz-foto-ek" hidden><img id="yaz-foto-resim" alt="Eklenen fotoğraf"><button type="button" id="yaz-foto-sil" aria-label="Fotoğrafı çıkar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="yaz-sira">
+<label class="foto-dugme simge"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.2L9 5.5h6L16.8 8H20v11H4V8z"/><circle cx="12" cy="13" r="3.4"/></svg><span class="gizli-yazi">Fotoğraf ekle</span><input type="file" id="yaz-foto" accept="image/*"></label>
+<textarea id="yaz-metin" rows="1" maxlength="4000" aria-label="Mesajın" placeholder="Mesaj yaz"></textarea>
+<button type="submit" class="dugme gonder" id="yaz-gonder" aria-label="Gönder"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12.5 6l6 6-6 6"/></svg></button>
+</div>
+</form>
+</section>
+<section class="pano yeni-konu" data-pano="yeni" aria-labelledby="yeni-baslik" hidden>
+<div class="pano-ust"><a class="geri" href="#" aria-label="Konulara dön"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h2 id="yeni-baslik" tabindex="-1">Yeni konu</h2></div>
+<form id="yeni-form" class="yeni-form" novalidate>
+<label class="alan"><span>Konu</span><input type="text" id="yeni-konu" maxlength="120" placeholder="Örneğin: Kurulum yarıda kaldı" autocomplete="off"></label>
+<label class="alan"><span>Sorunun ne?</span><textarea id="yeni-metin" rows="6" maxlength="4000" placeholder="Ne yaptın, ekranda ne gördün?"></textarea></label>
+<div class="foto-ek" id="yeni-foto-ek" hidden><img id="yeni-foto-resim" alt="Eklenen fotoğraf"><button type="button" id="yeni-foto-sil" aria-label="Fotoğrafı çıkar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<label class="dugme ikinci kucuk foto-dugme"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.2L9 5.5h6L16.8 8H20v11H4V8z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Fotoğraf ekle</span><input type="file" id="yeni-foto" accept="image/*"></label>
+<p class="form-hata" id="yeni-hata" role="alert" hidden></p>
+<button type="submit" class="dugme" id="yeni-gonder">Gönder</button>
+<p class="kucuk-not">Şifreni, kimlik ya da kart bilgini yazma. Yazdıklarını yalnız destek ekibi görür. <a href="../gizlilik/">Gizlilik</a></p>
+</form>
+</section>
+</div>
+</div>
+
+</main>
+
+<script type="module" src="../varlik/yazisma.js?v=7"></script>
+</body>
+</html>

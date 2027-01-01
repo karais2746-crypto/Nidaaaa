@@ -1,5 +1,7 @@
 // Hesap sayfasının davranışı: giriş, kayıt, hesabım.
-import { ayarli, girisli, kullanici, kayitOl, girisYap, cikisYap, profilim, adDegistir, adrestenOturum } from './arka.js?v=5';
+import { ayarli, girisli, kullanici, kayitOl, girisYap, cikisYap, profilim, adDegistir, adrestenOturum, okunmamislar } from './arka.js?v=7';
+
+let girisYeni = false; // bu sayfada şimdi mi giriş yapıldı?
 
 const bul = (s) => document.querySelector(s);
 const hepsi = (s) => [...document.querySelectorAll(s)];
@@ -55,6 +57,15 @@ function isaretle(alan, kotu) {
 
 // ------------------------------------------------------------------ hesabım
 
+/** Destek hattından ya da panelden gelindiyse girişten sonra oraya dönülür (yalnız bu iki sayfa). */
+const DONUS = { hat: '../hat/', yonetici: '../yonetici/' }[new URLSearchParams(location.search).get('donus')];
+
+function okunmamisGoster(secici, sayi, yazi) {
+  const e = bul(secici);
+  e.hidden = !sayi;
+  e.textContent = sayi ? yazi : '';
+}
+
 async function hesabiAc() {
   goster('yukleniyor');
   let p;
@@ -67,6 +78,10 @@ async function hesabiAc() {
     }
     bul('#hata-yazi').textContent = e.kod === 'ag' ? 'İnternetini kontrol et, sonra yeniden dene.' : hataSozu(e);
     goster('hata');
+    return;
+  }
+  if (DONUS && girisYeni) {
+    location.replace(DONUS);
     return;
   }
   const k = kullanici();
@@ -83,6 +98,11 @@ async function hesabiAc() {
   bul('#ad-durum').textContent = '';
   hata('#ad-hata', '');
   goster('hesap');
+  // Okunmamış işaretleri sonradan gelir; gelmezse sayfa onlarsız da çalışır
+  okunmamisGoster('#destek-okunmamis', 0);
+  okunmamisGoster('#yonetici-okunmamis', 0);
+  if (p.durum === 'etkin') okunmamislar(false).then((n) => okunmamisGoster('#destek-okunmamis', n, 'Yeni cevap var')).catch(() => {});
+  if (yonetici) okunmamislar(true).then((n) => okunmamisGoster('#yonetici-okunmamis', n, n + ' okunmamış yazışma')).catch(() => {});
 }
 
 // ------------------------------------------------------------------ formlar
@@ -104,6 +124,7 @@ bul('#giris-form').addEventListener('submit', async (o) => {
     return;
   }
   bul('#giris-form').reset();
+  girisYeni = true;
   await hesabiAc();
 });
 
@@ -124,6 +145,7 @@ bul('#kayit-form').addEventListener('submit', async (o) => {
     return;
   }
   bul('#kayit-form').reset();
+  girisYeni = true;
   if (sonuc.oturum) await hesabiAc();
   else goster('onay');
 });
