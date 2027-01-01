@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistan · Destek merkezi</title>
+<meta name="description" content="Arabanda ADB açık değilse Asistan’ı nasıl kuracağını buradan öğren.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../varlik/simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../varlik/simge-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../varlik/stil.css?v=3">
+</head>
+<body class="portal destek">
+
+<header class="portal-ust">
+<div class="ic">
+<div class="portal-marka">
+<a class="marka" href="../" aria-label="Asistan tanıtım sayfası">
+<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1F5FE0"/><path d="M14.5 33.5L24 14l9.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30.2" r="2.8" fill="#8CF3F7"/></svg>
+<span class="marka-ad">Asistan</span>
+</a>
+<span class="bolum-adi">Destek merkezi</span>
+</div>
+<a class="dugme kucuk ikinci" href="../kurulum/">Kurulum portalı</a>
+</div>
+</header>
+
+<main class="portal-govde">
+
+<section class="destek-giris">
+<p class="rozet">Destek merkezi</p>
+<h1>ADB açık değil mi?</h1>
+<p class="alt-yazi">Sorun değil. Asistan iki yoldan kurulur; sana uyanı seç.</p>
+</section>
+
+<section class="yollar" aria-label="Kurulum yolları">
+<article class="yol one-cikan">
+<span class="simge-kutu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F5FE0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9V3h8v6M6.5 9h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9zM10.5 5.6v.8M13.5 5.6v.8"/></svg></span>
+<span class="etiket">ADB gerekmez</span>
+<h2>USB bellekle kur</h2>
+<p>Kurulum dosyasını belleğe atarsın, belleği arabaya takıp dosyaya dokunursun. Arabanın kilidine dokunmaz.</p>
+<a class="dugme" id="yol-bellek" href="../kurulum/#bellek">USB bellekle kur<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</article>
+<article class="yol">
+<span class="simge-kutu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F5FE0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M7 8h10v3.5a5 5 0 0 1-10 0V8zM12 16.5V21"/></svg></span>
+<span class="etiket">ADB’yi açabiliyorsan</span>
+<h2>Kabloyla kur</h2>
+<p>Arabanın ayarlarında “USB hata ayıklama”yı aç. Portal Asistan’ı kabloyla kurar, izinlerini de açar.</p>
+<a class="dugme ikinci" id="yol-kablo" href="../kurulum/">Kurulum portalına dön</a>
+</article>
+</section>
+
+<section class="destek-sorular">
+<h2>Sık sorulanlar</h2>
+<div class="acilir-liste">
+<details>
+<summary>ADB nedir?</summary>
+<p>Arabanın ekranının, kabloyla bağlanan bilgisayar ya da telefonla konuşmasını sağlayan ayardır. Kabloyla kurulum bu ayarla çalışır.</p>
+</details>
+<details>
+<summary>ADB açık mı, nasıl anlarım?</summary>
+<p>Arabanın ekranında ayarları aç. “USB hata ayıklama” ya da “ADB” yazan bir anahtar ara. Bulup açabiliyorsan ADB açıktır. Bulamıyorsan, açılmıyorsa ya da şifre istiyorsa açık değildir.</p>
+</details>
+<details>
+<summary>ADB’yi açamıyorum. Ne yapayım?</summary>
+<p>Zorlamana gerek yok; bazı arabalarda bu ayar kilitli gelir. USB bellekle kurulum ADB istemez.</p>
+</details>
+<details>
+<summary>Kabloyla bağlanırken “Uyumlu cihaz bulunamadı” yazıyor.</summary>
+<p>Tarayıcı arabayı göremiyor demektir. Üç şeye bak: Kablonun iki ucu da erkek USB-A mı? Arabada ADB açık mı? Kabloyu çıkarıp arabanın öbür USB girişine takınca oluyor mu? Olmuyorsa USB bellekle kur.</p>
+</details>
+<details>
+<summary>Arabada dosyaya dokunuyorum, kurulmuyor.</summary>
+<p>Arabada başka bir kaynaktan kurulmuş bir Asistan varsa önce onu kaldır, sonra yeniden dene. Dosya yarım inmiş de olabilir; yeniden indirip belleğe at.</p>
+</details>
+</div>
+</section>
+
+</main>
+
+<footer class="ic alt">
+<span class="marka">
+<svg viewBox="0 0 48 48" width="24" height="24" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1F5FE0"/><path d="M14.5 33.5L24 14l9.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30.2" r="2.8" fill="#8CF3F7"/></svg>
+<span class="marka-ad">Asistan</span>
+</span>
+<span>Bağımsız bir uygulamadır. Chery ile bağlantısı yoktur.</span>
+</footer>
+
+</body>
+</html>

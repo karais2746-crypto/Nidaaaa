@@ -8,6 +8,7 @@ const hepsi = (s) => [...document.querySelectorAll(s)];
 const SIRA = { tur: 0, bul: 0, hazirlik: 1, bellek: 1, baglan: 2, kur: 3, bitti: 5 };
 const GERI_DONULUR = new Set(['tur', 'bul', 'hazirlik', 'bellek', 'baglan']);
 const ANAHTAR_YERI = 'asistan.kurulum.anahtar';
+const DESTEK = '../destek/';
 
 const d = {
   ekran: 'tur',
@@ -149,6 +150,8 @@ function turSec(tur) {
   d.tur = tur;
   bul('#sec-adb').setAttribute('aria-pressed', String(tur === 'adb'));
   bul('#sec-kapali').setAttribute('aria-pressed', String(tur === 'kapali'));
+  // ADB açık değilse yol destek merkezinden geçer
+  bul('#tur-devam').textContent = tur === 'kapali' ? 'Destek merkezine git' : 'Devam';
 }
 
 // ------------------------------------------------------------------ 2 · Hazırlık
@@ -197,6 +200,7 @@ function baglanDurum(ad, ek = {}) {
   bul('#baglan-not').hidden = !s.not;
   bul('#ipuclari').hidden = !s.ipucu;
   bul('#baglan-bellek').hidden = !s.bellek;
+  bul('#baglan-destek').hidden = !s.bellek;
   bul('#baglan-geri').textContent = s.geri || 'Geri';
   // Dokunmatik cihazlarda tarayıcının seçme penceresi sayfanın üstünü ya da ortasını kaplar: o an için sade sahne
   const sahne = ad === 'sec' && window.matchMedia('(pointer: coarse)').matches;
@@ -456,7 +460,7 @@ bul('#tur-devam').addEventListener('click', () => {
     hazirlikCiz();
     git('hazirlik');
   } else {
-    git('bellek');
+    location.assign(DESTEK);
   }
 });
 for (const k of hepsi('[data-kontrol]')) {
@@ -530,6 +534,12 @@ if (UsbTasima.destek()) {
 history.replaceState({ ekran: 'tur' }, '');
 turSec('adb');
 baglanDurum('hazir');
+// Destek merkezindeki "USB bellekle kur" bağlantısı (#bellek) doğrudan o adımı açar; geri tuşu destek merkezine döner
+if (location.hash === '#bellek') {
+  turSec('kapali');
+  history.replaceState({ ekran: 'bellek' }, '');
+  goster('bellek');
+}
 
 // Dosya bilgisi (USB bellek adımı) sayfa açılırken doldurulur; alınamazsa indirme bağlantısı yine çalışır
 bilgiAl()
