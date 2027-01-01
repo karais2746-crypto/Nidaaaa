@@ -1,5 +1,5 @@
 // Hesap sayfasının davranışı: giriş, kayıt, hesabım.
-import { ayarli, girisli, kullanici, kayitOl, girisYap, cikisYap, profilim, adDegistir, adrestenOturum, okunmamislar } from './arka.js?v=9';
+import { ayarli, girisli, kullanici, kayitOl, girisYap, cikisYap, profilim, adDegistir, adrestenOturum, okunmamislar, kodDogrula } from './arka.js?v=10';
 
 let girisYeni = false; // bu sayfada şimdi mi giriş yapıldı?
 
@@ -16,6 +16,7 @@ const HATA_SOZU = {
   engelli: 'Bu hesap durdurulmuş.',
   'kayit-kapali': 'Yeni kayıt şu an kapalı.',
   'cok-istek': 'Çok fazla deneme yapıldı. Birkaç dakika sonra yeniden dene.',
+  'kod-yanlis': 'Kod yanlış ya da süresi geçmiş. Uygulamadaki yeni kodu yaz.',
   ag: 'Sunucuya ulaşılamadı. İnternetini kontrol et.',
   ayarsiz: 'Hesaplar henüz açık değil.',
 };
@@ -116,8 +117,9 @@ bul('#giris-form').addEventListener('submit', async (o) => {
     return;
   }
   hata('#giris-hata', '');
+  let sonuc;
   try {
-    await mesgul(bul('#giris-dugme'), 'Giriş yapılıyor…', () => girisYap({ eposta: eposta.value.trim(), sifre: sifre.value }));
+    sonuc = await mesgul(bul('#giris-dugme'), 'Giriş yapılıyor…', () => girisYap({ eposta: eposta.value.trim(), sifre: sifre.value }));
   } catch (e) {
     sifre.value = '';
     hata('#giris-hata', hataSozu(e));
@@ -125,6 +127,38 @@ bul('#giris-form').addEventListener('submit', async (o) => {
   }
   bul('#giris-form').reset();
   girisYeni = true;
+  if (sonuc.kodGerek) {
+    kodGerek = sonuc.kodGerek;
+    hata('#kod-hata', '');
+    goster('kod');
+    bul('#kod').focus();
+    return;
+  }
+  await hesabiAc();
+});
+
+let kodGerek = null; // şifre doğru, kod bekleniyor: { id, jeton } (yalnız bu sayfada durur)
+bul('#kod-form').addEventListener('submit', async (o) => {
+  o.preventDefault();
+  const alan = bul('#kod'), kod = alan.value.replace(/\s/g, '');
+  if (bul('#kod-dugme').disabled) return;
+  if (isaretle(alan, !/^\d{6}$/.test(kod))) {
+    hata('#kod-hata', '6 haneli kodu yaz.');
+    return;
+  }
+  hata('#kod-hata', '');
+  try {
+    await mesgul(bul('#kod-dugme'), 'Doğrulanıyor…', () => kodDogrula(kodGerek.id, kod, kodGerek.jeton));
+  } catch (e) {
+    alan.value = '';
+    if (e.kod === 'oturum-yok') {
+      goster('giris');
+      hata('#giris-hata', 'Çok bekledin, yeniden giriş yap.');
+    } else hata('#kod-hata', hataSozu(e));
+    return;
+  }
+  kodGerek = null;
+  alan.value = '';
   await hesabiAc();
 });
 

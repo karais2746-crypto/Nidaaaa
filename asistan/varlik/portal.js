@@ -1,7 +1,7 @@
 // Kurulum portalının davranışı: adımlar arası geçiş, arabaya bağlanma, kurulumun ekrana yansıması.
 import { Adb, Anahtar, UsbTasima, AdbHata } from './adb.js';
-import { apkOku, ApkHata } from './apk.js?v=9';
-import { yayindakiSurum, surumDosyasi } from './arka.js?v=9';
+import { apkOku, ApkHata } from './apk.js?v=10';
+import { yayindakiSurum, surumDosyasi } from './arka.js?v=10';
 import { kur, ozet256, KurulumHata, bilgiDenetle } from './kurucu.js';
 
 const bul = (s) => document.querySelector(s);

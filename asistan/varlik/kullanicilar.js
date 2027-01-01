@@ -1,5 +1,5 @@
 // Yönetici paneli · Kullanıcılar: listele, ara, durdur, sil.
-import { ayarli, girisli, profilim, kullanicilar, kullaniciDurumu, kullaniciSil } from './arka.js?v=9';
+import { ayarli, girisli, profilim, kullanicilar, kullaniciDurumu, kullaniciSil } from './arka.js?v=10';
 
 const bul = (s) => document.querySelector(s);
 const hepsi = (s) => [...document.querySelectorAll(s)];

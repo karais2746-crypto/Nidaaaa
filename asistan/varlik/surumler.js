@@ -1,6 +1,6 @@
 // Yönetici paneli · Sürümler: kodlu koruma, yeni sürüm yayınlama, geri çekme.
-import { ayarli, girisli, profilim, kodKimligi, kodKur, kodDogrula, surumler, surumYukle, surumYayinla, surumDurumu } from './arka.js?v=9';
-import { apkOku } from './apk.js?v=9';
+import { ayarli, girisli, profilim, kodKimligi, kodKur, kodDogrula, surumler, surumYukle, surumYayinla, surumDurumu } from './arka.js?v=10';
+import { apkOku } from './apk.js?v=10';
 import { ozet256 } from './kurucu.js';
 
 const EN_BUYUK = 52428800; // deponun sınırı

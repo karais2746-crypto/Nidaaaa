@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
-<link rel="stylesheet" href="../varlik/stil.css?v=9">
+<link rel="stylesheet" href="../varlik/stil.css?v=10">
 </head>
 <body class="portal hesap">
 
@@ -59,6 +59,18 @@
 <button type="submit" class="dugme" id="giris-dugme">Giriş yap</button>
 </form>
 <p class="gecis">Hesabın yok mu? <button type="button" class="yazi-dugme" data-git="kayit">Kayıt ol</button></p>
+</section>
+
+<!-- kod: kod uygulaması kurulu hesapta ikinci adım -->
+<section class="hesap-kart" data-hal="kod" hidden>
+<h1 tabindex="-1">Kodu yaz</h1>
+<p class="ust-not">Telefonundaki kod uygulamasında Asistan’ın altında görünen 6 haneli kod.</p>
+<form id="kod-form" novalidate>
+<label class="alan"><span>6 haneli kod</span><input class="kod-alani" id="kod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000"></label>
+<p class="form-hata" id="kod-hata" role="alert" hidden></p>
+<button type="submit" class="dugme" id="kod-dugme">Devam et</button>
+</form>
+<p class="gecis"><button type="button" class="yazi-dugme" data-git="giris">Başka hesapla giriş yap</button></p>
 </section>
 
 <!-- kayıt -->
@@ -149,6 +161,6 @@
 <span>Bağımsız bir uygulamadır. Chery ile bağlantısı yoktur.</span>
 </footer>
 
-<script type="module" src="../varlik/hesap.js?v=9"></script>
+<script type="module" src="../varlik/hesap.js?v=10"></script>
 </body>
 </html>

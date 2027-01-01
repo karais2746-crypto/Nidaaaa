@@ -212,10 +212,17 @@ export async function kayitOl({ eposta, sifre, ad }) {
   return { oturum: false };
 }
 
+/**
+ * Şifreyle giriş. Kod uygulaması kurulu hesapta oturum hemen açılmaz: { kodGerek: { id, jeton } } döner,
+ * oturum kodDogrula ile açılır. Öbürlerinde {} döner.
+ */
 export async function girisYap({ eposta, sifre }) {
   const y = await istek('/auth/v1/token?grant_type=password', { yontem: 'POST', govde: { email: eposta, password: sifre } });
   if (!y || !y.access_token || !y.user) throw new ArkaHata('sunucu');
+  const etmen = (y.user.factors || []).find((f) => f.factor_type === 'totp' && f.status === 'verified');
+  if (etmen) return { kodGerek: { id: etmen.id, jeton: y.access_token } };
   yaz(oturumdan(y));
+  return {};
 }
 
 export async function cikisYap() {
@@ -331,10 +338,10 @@ export async function kodKur() {
 }
 
 /** Kodu doğrular; oturum, kodla doğrulanmış oturuma yükselir. */
-export async function kodDogrula(id, kod) {
+export async function kodDogrula(id, kod, girisJetonu) {
   const yol = '/auth/v1/factors/' + encodeURIComponent(id);
-  const c = await istek(yol + '/challenge', { yontem: 'POST', govde: {}, jeton: await jeton() });
-  const y = await istek(yol + '/verify', { yontem: 'POST', govde: { challenge_id: c.id, code: kod }, jeton: await jeton() });
+  const c = await istek(yol + '/challenge', { yontem: 'POST', govde: {}, jeton: girisJetonu || (await jeton()) });
+  const y = await istek(yol + '/verify', { yontem: 'POST', govde: { challenge_id: c.id, code: kod }, jeton: girisJetonu || (await jeton()) });
   if (!y || !y.access_token || !y.user) throw new ArkaHata('sunucu');
   yaz(oturumdan(y));
 }

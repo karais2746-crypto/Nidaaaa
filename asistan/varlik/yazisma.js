@@ -1,5 +1,5 @@
 // Destek hattı: kullanıcının (hat/) ve yöneticinin (yonetici/) yazışma ekranı. Hangisi olduğunu body'deki data-taraf söyler.
-import { ayarli, girisli, profilim, konularim, gelenler, mesajlar, konuAc, mesajYaz, okudum, konuDurumu, fotoYukle, fotoAl } from './arka.js?v=9';
+import { ayarli, girisli, profilim, konularim, gelenler, mesajlar, konuAc, mesajYaz, okudum, konuDurumu, fotoYukle, fotoAl } from './arka.js?v=10';
 
 const YON = document.body.dataset.taraf === 'yonetici';
 const BASLIK = document.title;
