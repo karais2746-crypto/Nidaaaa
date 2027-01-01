@@ -5,8 +5,8 @@ import { kur, ozet256, KurulumHata, bilgiDenetle } from './kurucu.js';
 const bul = (s) => document.querySelector(s);
 const hepsi = (s) => [...document.querySelectorAll(s)];
 
-const SIRA = { tur: 0, bul: 0, hazirlik: 1, bellek: 1, baglan: 2, kur: 3, bitti: 5 };
-const GERI_DONULUR = new Set(['tur', 'bul', 'hazirlik', 'bellek', 'baglan']);
+const SIRA = { tur: 0, bul: 0, hazirlik: 1, baglan: 2, kur: 3, bitti: 5 };
+const GERI_DONULUR = new Set(['tur', 'bul', 'hazirlik', 'baglan']);
 const ANAHTAR_YERI = 'asistan.kurulum.anahtar';
 const DESTEK = '../destek/';
 
@@ -164,7 +164,7 @@ function hazirlikCiz() {
   durum.className = uygun ? 'iyi' : 'kotu';
   durum.textContent = uygun ? 'Şu an kullandığın tarayıcı uygun.' : 'Bu tarayıcı USB’ye bağlanamıyor.';
   bul('#tarayici-uyari').hidden = uygun;
-  bul('#hazirlik-bellek').hidden = uygun;
+  bul('#hazirlik-destek-dugme').hidden = uygun;
   bul('#hazirlik-devam').disabled = !uygun || !d.isaret.every(Boolean);
 }
 
@@ -175,8 +175,8 @@ const BAGLAN = {
   sec: { cizim: 'bekliyor', baslik: 'Arabanı seç', yazi: 'Tarayıcının açtığı pencerede arabanı seç, sonra “Bağlan”a bas. Liste boşsa “İptal”e bas; nedenini birlikte buluruz.', bekleme: 'Seçmeni bekliyorum…', onizleme: true },
   baglaniyor: { cizim: 'bekliyor', baslik: 'Bağlanıyorum', yazi: 'Araba bulundu, bağlantı kuruluyor.', bekleme: 'Birkaç saniye sürer…', geri: 'Vazgeç' },
   onay: { cizim: 'bekliyor', baslik: 'Arabanın ekranına bak', yazi: 'Ekranda “USB hata ayıklamaya izin verilsin mi?” sorusu çıkar. “Her zaman izin ver”i işaretleyip onayla.', bekleme: 'Onayını bekliyorum…', geri: 'Vazgeç' },
-  yok: { cizim: 'yok', etiket: 'Uyumlu cihaz bulunamadı', baslik: 'Araba görünmüyor', yazi: 'Tarayıcı arabayı göremedi; araba henüz bağlı değil. Aşağıdaki üç şeye bak, sonra yeniden dene.', dugme: 'Yeniden dene', ipucu: true, bellek: true },
-  hata: { cizim: 'hata', etiket: 'Olmadı', kirmizi: true, dugme: 'Yeniden dene', bellek: true },
+  yok: { cizim: 'yok', etiket: 'Uyumlu cihaz bulunamadı', baslik: 'Araba görünmüyor', yazi: 'Tarayıcı arabayı göremedi; araba henüz bağlı değil. Aşağıdaki üç şeye bak, sonra yeniden dene.', dugme: 'Yeniden dene', ipucu: true, destek: true },
+  hata: { cizim: 'hata', etiket: 'Olmadı', kirmizi: true, dugme: 'Yeniden dene', destek: true },
 };
 
 function baglanDurum(ad, ek = {}) {
@@ -199,8 +199,7 @@ function baglanDurum(ad, ek = {}) {
   bul('#onizleme-ust').textContent = ad === 'sec' ? 'Açılan pencere' : 'Açılacak pencere';
   bul('#baglan-not').hidden = !s.not;
   bul('#ipuclari').hidden = !s.ipucu;
-  bul('#baglan-bellek').hidden = !s.bellek;
-  bul('#baglan-destek').hidden = !s.bellek;
+  bul('#baglan-destek').hidden = !s.destek;
   bul('#baglan-geri').textContent = s.geri || 'Geri';
   // Dokunmatik cihazlarda tarayıcının seçme penceresi sayfanın üstünü ya da ortasını kaplar: o an için sade sahne
   const sahne = ad === 'sec' && window.matchMedia('(pointer: coarse)').matches;
@@ -217,7 +216,7 @@ function hataSozu(e) {
       case 'onaylanmadi':
         return { baslik: 'Araba onaylamadı', yazi: 'Araba bu cihazı kabul etmedi. Yeniden dene ve arabanın ekranındaki soruyu onayla.' };
       case 'eski-usul-degil':
-        return { baslik: 'Bu araba farklı bağlanıyor', yazi: 'Araba başka bir bağlantı türü istiyor; kabloyla kurulum yapılamadı. USB bellekle kurabilirsin.' };
+        return { baslik: 'Bu araba farklı bağlanıyor', yazi: 'Araba başka bir bağlantı türü istiyor; kabloyla kurulum yapılamadı. Destek merkezine git.' };
       case 'zaman':
         return { baslik: 'Araba yanıt vermedi', yazi: 'Kabloyu çıkarıp yeniden tak, sonra yeniden dene.' };
       case 'desteksiz':
@@ -244,14 +243,14 @@ function hataSozu(e) {
       case 'bilgi-bozuk':
         return { baslik: 'Sürüm bilgisi okunamadı', yazi: 'Sayfayı yenileyip yeniden dene.' };
       default:
-        return { baslik: 'Araba kurulumu kabul etmedi', yazi: 'Ayrıntılar bölümünde arabanın söylediği yazıyor. Yeniden deneyebilir ya da USB bellekle kurabilirsin.' };
+        return { baslik: 'Araba kurulumu kabul etmedi', yazi: 'Ayrıntılar bölümünde arabanın söylediği yazıyor. Yeniden dene; olmazsa destek merkezine git.' };
     }
   }
   if (e instanceof IndirmeHata) {
     if (e.kod === 'bozuk') return { baslik: 'İndirilen dosya bozuk çıktı', yazi: 'Sayfayı yenileyip yeniden dene.' };
     return { baslik: 'Kurulum dosyası indirilemedi', yazi: 'İnternetini kontrol et, sonra yeniden dene.' };
   }
-  return { baslik: 'Bir şey ters gitti', yazi: 'Yeniden dene. Olmazsa Ayrıntılar bölümündeki yazıyı bize gönder.' };
+  return { baslik: 'Bir şey ters gitti', yazi: 'Yeniden dene. Olmazsa destek merkezine git.' };
 }
 
 async function birak() {
@@ -424,12 +423,11 @@ async function kurulum() {
 
 // ------------------------------------------------------------------ 5 · Bitti
 
-/** yerine: geçmişteki "kuruluyor" adımının yerine yazılır (geri tuşu oraya dönmesin diye). */
-function bittiGoster(uyarilar = [], yerine = true) {
+/** Geçmişteki "kuruluyor" adımının yerine yazılır (geri tuşu oraya dönmesin diye). */
+function bittiGoster(uyarilar = []) {
   bul('#bitti-uyari').hidden = !uyarilar.length;
   bul('#bitti-uyari-yazi').textContent = uyarilar.length ? 'Açılamayanlar: ' + uyarilar.join(', ') + '. Asistan bunları ilk açılışta kendisi sorar.' : '';
-  if (yerine) history.replaceState({ ekran: 'bitti' }, '');
-  else history.pushState({ ekran: 'bitti' }, '');
+  history.replaceState({ ekran: 'bitti' }, '');
   goster('bitti');
 }
 
@@ -474,13 +472,6 @@ bul('#hazirlik-devam').addEventListener('click', () => {
   baglanDurum('hazir');
   git('baglan');
 });
-const bellegeGec = async () => {
-  await vazgec();
-  turSec('kapali');
-  git('bellek');
-};
-bul('#hazirlik-bellek').addEventListener('click', bellegeGec);
-bul('#baglan-bellek').addEventListener('click', bellegeGec);
 bul('#baglan-dugme').addEventListener('click', bagla);
 bul('#baglan-geri').addEventListener('click', async () => {
   if (d.bekliyor) {
@@ -490,7 +481,6 @@ bul('#baglan-geri').addEventListener('click', async () => {
   hazirlikCiz();
   git('hazirlik');
 });
-bul('#bellek-bitti').addEventListener('click', () => bittiGoster([], false));
 bul('#bastan').addEventListener('click', bastan);
 for (const g of hepsi('[data-git]')) g.addEventListener('click', () => git(g.dataset.git));
 bul('#kopyala').addEventListener('click', async () => {
@@ -534,19 +524,3 @@ if (UsbTasima.destek()) {
 history.replaceState({ ekran: 'tur' }, '');
 turSec('adb');
 baglanDurum('hazir');
-// Destek merkezindeki "USB bellekle kur" bağlantısı (#bellek) doğrudan o adımı açar; geri tuşu destek merkezine döner
-if (location.hash === '#bellek') {
-  turSec('kapali');
-  history.replaceState({ ekran: 'bellek' }, '');
-  goster('bellek');
-}
-
-// Dosya bilgisi (USB bellek adımı) sayfa açılırken doldurulur; alınamazsa indirme bağlantısı yine çalışır
-bilgiAl()
-  .then((b) => {
-    bul('#dosya-bilgi').textContent = `${b.dosya} · sürüm\u00a0${b.surum} · ${mb(b.boy)}\u00a0MB`;
-    const indir = bul('#indir');
-    indir.href = '../' + b.dosya;
-    indir.setAttribute('download', b.dosya);
-  })
-  .catch(() => {});
