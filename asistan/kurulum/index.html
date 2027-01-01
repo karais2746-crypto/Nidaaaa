@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
-<link rel="stylesheet" href="../varlik/stil.css">
+<link rel="stylesheet" href="../varlik/stil.css?v=2">
 </head>
 <body class="portal">
 
@@ -175,9 +175,33 @@
 </div>
 <span class="durum-etiketi" id="baglan-etiket" hidden></span>
 <h1 tabindex="-1" id="baglan-baslik">Arabayı bağla</h1>
-<p id="baglan-yazi">Düğmeye bas. Tarayıcı küçük bir pencere açar; listeden arabanı seçip “Bağlan”a bas.</p>
+<p id="baglan-yazi">Düğmeye basınca tarayıcı kendi penceresini açar. Orada arabanı seç, sonra “Bağlan”a bas.</p>
+<div class="pencere-onizleme" id="onizleme">
+<span class="ust-yazi" id="onizleme-ust">Açılacak pencere</span>
+<div class="kucuk-pencere" aria-hidden="true">
+<span class="site">Bu site bağlanmak istiyor</span>
+<div class="satir-arac"><span class="secim"></span><span class="ad">Arabanın adı</span><span class="no">1</span></div>
+<div class="dugmeler"><span class="iptal">İptal</span><span class="baglan">Bağlan</span><span class="no">2</span></div>
+</div>
+<ol class="anlatim">
+<li><span class="no" aria-hidden="true">1</span>Arabanı seç</li>
+<li><span class="no" aria-hidden="true">2</span>“Bağlan”a bas</li>
+</ol>
+</div>
 <p class="bekleme" id="baglan-bekleme" hidden></p>
 <button type="button" class="dugme" id="baglan-dugme">Arabayı bağla</button>
+<p class="ek-not" id="baglan-not">Liste boşsa pencerede “Uyumlu cihaz bulunamadı” yazar. O zaman “İptal”e bas; nedenini birlikte buluruz.</p>
+</div>
+<div class="secim-panel" id="secim-panel" role="status" hidden>
+<div class="kutu">
+<p class="bekleme"><svg class="donen" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1F5FE0" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>Seçmeni bekliyorum…</p>
+<h2>Pencereden arabanı seç</h2>
+<ol class="mini-adimlar">
+<li><span class="no" aria-hidden="true">1</span>Arabana dokun</li>
+<li><span class="no" aria-hidden="true">2</span>“Bağlan”a bas</li>
+</ol>
+<p class="bos-liste"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3L12 4zM12 10v4.5M12 17.4h.01"/></svg><span><b>Liste boş mu?</b> “İptal”e bas; neye bakacağını gösteririm.</span></p>
+</div>
 </div>
 <ol class="ipuclari" id="ipuclari" hidden>
 <li><span class="no" aria-hidden="true">1</span><b>Kablo doğru mu?</b><span class="yazi">İki ucu da erkek USB-A olmalı. Telefon şarj kablosu olmaz.</span></li>
@@ -236,6 +260,6 @@
 
 </main>
 
-<script type="module" src="../varlik/portal.js"></script>
+<script type="module" src="../varlik/portal.js?v=2"></script>
 </body>
 </html>

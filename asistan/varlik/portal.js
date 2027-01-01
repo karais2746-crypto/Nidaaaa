@@ -168,8 +168,8 @@ function hazirlikCiz() {
 // ------------------------------------------------------------------ 3 · Bağlan
 
 const BAGLAN = {
-  hazir: { cizim: 'hazir', baslik: 'Arabayı bağla', yazi: 'Düğmeye bas. Tarayıcı küçük bir pencere açar; listeden arabanı seçip “Bağlan”a bas.', dugme: 'Arabayı bağla' },
-  sec: { cizim: 'bekliyor', baslik: 'Arabanı seç', yazi: 'Tarayıcının açtığı pencerede arabanı seç, sonra “Bağlan”a bas. Liste boşsa “İptal”e bas; nedenini birlikte buluruz.', bekleme: 'Seçmeni bekliyorum…' },
+  hazir: { cizim: 'hazir', baslik: 'Arabayı bağla', yazi: 'Düğmeye basınca tarayıcı kendi penceresini açar. Orada arabanı seç, sonra “Bağlan”a bas.', dugme: 'Arabayı bağla', onizleme: true, not: true },
+  sec: { cizim: 'bekliyor', baslik: 'Arabanı seç', yazi: 'Tarayıcının açtığı pencerede arabanı seç, sonra “Bağlan”a bas. Liste boşsa “İptal”e bas; nedenini birlikte buluruz.', bekleme: 'Seçmeni bekliyorum…', onizleme: true },
   baglaniyor: { cizim: 'bekliyor', baslik: 'Bağlanıyorum', yazi: 'Araba bulundu, bağlantı kuruluyor.', bekleme: 'Birkaç saniye sürer…', geri: 'Vazgeç' },
   onay: { cizim: 'bekliyor', baslik: 'Arabanın ekranına bak', yazi: 'Ekranda “USB hata ayıklamaya izin verilsin mi?” sorusu çıkar. “Her zaman izin ver”i işaretleyip onayla.', bekleme: 'Onayını bekliyorum…', geri: 'Vazgeç' },
   yok: { cizim: 'yok', etiket: 'Uyumlu cihaz bulunamadı', baslik: 'Araba görünmüyor', yazi: 'Tarayıcı arabayı göremedi; araba henüz bağlı değil. Aşağıdaki üç şeye bak, sonra yeniden dene.', dugme: 'Yeniden dene', ipucu: true, bellek: true },
@@ -192,9 +192,16 @@ function baglanDurum(ad, ek = {}) {
   const dugme = bul('#baglan-dugme');
   dugme.hidden = !s.dugme;
   dugme.textContent = s.dugme || '';
+  bul('#onizleme').hidden = !s.onizleme;
+  bul('#onizleme-ust').textContent = ad === 'sec' ? 'Açılan pencere' : 'Açılacak pencere';
+  bul('#baglan-not').hidden = !s.not;
   bul('#ipuclari').hidden = !s.ipucu;
   bul('#baglan-bellek').hidden = !s.bellek;
   bul('#baglan-geri').textContent = s.geri || 'Geri';
+  // Dokunmatik cihazlarda tarayıcının seçme penceresi sayfanın üstünü ya da ortasını kaplar: o an için sade sahne
+  const sahne = ad === 'sec' && window.matchMedia('(pointer: coarse)').matches;
+  document.body.classList.toggle('secim-modu', sahne);
+  bul('#secim-panel').hidden = !sahne;
 }
 
 /** Hatanın kullanıcıya söylenecek hâli. */
@@ -283,10 +290,12 @@ async function bagla() {
       cihaz = bilinen[0];
     } else {
       baglanDurum('sec');
+      cip('sec', 'Arabanı seç');
       cihaz = await UsbTasima.sor();
     }
     if (!guncel()) return;
     baglanDurum('baglaniyor');
+    cip('baglaniyor', 'Bağlanıyor');
     const t = new UsbTasima(cihaz);
     d.tasima = t;
     await t.ac();

@@ -171,6 +171,7 @@ svg { display: block; }
 .cip { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--kenar2); background: #FFFFFF; font-size: 13px; font-weight: 500; color: var(--ikinci); }
 .cip .nokta { width: 8px; height: 8px; border-radius: 50%; background: #98A2B3; }
 .cip[data-durum="onay"] .nokta { background: var(--turuncu); }
+.cip[data-durum="sec"] .nokta, .cip[data-durum="baglaniyor"] .nokta { background: var(--vurgu); }
 .cip[data-durum="bagli"] .nokta, .cip[data-durum="tamam"] .nokta { background: var(--yesil-dolu); }
 .cip[data-durum="hata"] .nokta { background: var(--kirmizi); }
 
@@ -244,6 +245,20 @@ svg { display: block; }
 .baglan-kart p { max-width: 46ch; color: var(--ikinci); }
 .baglan-kart .dugme { margin-top: 6px; }
 .baglan-kart .bekleme { color: var(--vurgu); font-size: 15px; font-weight: 500; }
+.baglan-kart .ek-not { font-size: 14px; color: var(--soluk); max-width: 46ch; }
+.pencere-onizleme { width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 16px 16px; border-radius: 18px; background: var(--zemin); border: 1px solid var(--kenar); }
+.pencere-onizleme .ust-yazi { align-self: flex-start; font-size: 13px; font-weight: 500; color: var(--soluk); }
+.pencere-onizleme .no { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--murekkep); color: #FFFFFF; font-size: 12px; font-weight: 600; line-height: 1; display: grid; place-items: center; }
+.kucuk-pencere { width: 100%; max-width: 320px; background: #FFFFFF; border: 1px solid var(--kenar2); border-radius: 14px; box-shadow: 0 12px 26px -16px rgba(14, 23, 38, 0.35); padding: 14px; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.kucuk-pencere .site { font-size: 12px; color: var(--soluk); }
+.kucuk-pencere .satir-arac { display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 12px; border-radius: 10px; background: var(--vurgu-acik); border: 1px solid var(--vurgu-kenar); }
+.kucuk-pencere .secim { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 5px solid var(--vurgu); background: #FFFFFF; }
+.kucuk-pencere .ad { flex: 1 1 0; min-width: 0; font-size: 14px; font-weight: 600; color: var(--murekkep); }
+.kucuk-pencere .dugmeler { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.kucuk-pencere .iptal { font-size: 13px; font-weight: 500; color: var(--vurgu); margin-right: 4px; }
+.kucuk-pencere .baglan { font-size: 13px; font-weight: 600; color: #FFFFFF; background: var(--vurgu); border-radius: 999px; padding: 6px 16px; }
+.pencere-onizleme .anlatim { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; font-size: 14px; color: var(--ikinci); }
+.pencere-onizleme .anlatim li { display: flex; align-items: center; gap: 8px; }
 .durum-etiketi { font-size: 13px; font-weight: 600; color: var(--kehribar); background: var(--kehribar-acik); border: 1px solid var(--kehribar-kenar); border-radius: 999px; padding: 3px 12px; }
 .durum-etiketi.kirmizi { color: var(--kirmizi); background: var(--kirmizi-acik); border-color: var(--kirmizi-kenar); }
 
@@ -266,6 +281,31 @@ svg { display: block; }
 .donen { animation: don 1s linear infinite; transform-origin: 50% 50%; }
 @keyframes don { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .donen { animation-duration: 3s; } }
+
+/* Tarayıcının kendi cihaz seçme penceresi açıkken (dokunmatik cihazlarda pencere sayfanın ortasını ya da üstünü kaplar):
+   arkada yarım görünen yazı kalmasın diye kart gizlenir, ne yapılacağı ekranın altındaki panelde söylenir. */
+.secim-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; justify-content: center; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+.secim-panel .kutu { width: 100%; max-width: 560px; background: var(--kart); border: 1px solid var(--kenar); border-radius: 24px; box-shadow: 0 -2px 6px rgba(14, 23, 38, 0.04), 0 20px 48px -16px rgba(14, 23, 38, 0.28); padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 12px; }
+.secim-panel .bekleme { display: flex; align-items: center; gap: 8px; color: var(--vurgu); font-size: 14px; font-weight: 600; }
+.secim-panel h2 { font-family: var(--baslik); font-weight: 700; font-size: clamp(22px, 5.4vw, 26px); line-height: 1.12; letter-spacing: -0.03em; }
+.mini-adimlar { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.mini-adimlar li { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.mini-adimlar .no { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--vurgu); color: #FFFFFF; display: grid; place-items: center; font-family: var(--baslik); font-weight: 600; font-size: 14px; }
+.secim-panel .bos-liste { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--kehribar-acik); border: 1px solid var(--kehribar-kenar); color: var(--ikinci); font-size: 15px; }
+.secim-panel .bos-liste b { color: var(--murekkep); font-weight: 600; }
+.secim-panel .bos-liste svg { flex: none; margin-top: 1px; }
+.secim-modu [data-ekran="baglan"] .baglan-kart, .secim-modu [data-ekran="baglan"] > .satir { visibility: hidden; }
+/* Telefonda tarayıcının penceresi ekranın çoğunu kaplar: panel, altta kalan dar yere sığsın diye kısalır */
+@media (max-width: 479px) {
+  .secim-panel { padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .secim-panel .kutu { padding: 14px 16px 16px; gap: 10px; border-radius: 20px; }
+  .secim-panel .bekleme { display: none; }
+  .secim-panel h2 { font-size: 21px; }
+  .mini-adimlar { gap: 6px 14px; font-size: 15px; }
+  .mini-adimlar .no { width: 22px; height: 22px; font-size: 13px; }
+  .mini-adimlar li { gap: 8px; }
+  .secim-panel .bos-liste { padding: 10px 12px; font-size: 14px; }
+}
 
 .ipuclari { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
 .ipuclari li { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 18px; border: 1px solid var(--kenar); background: var(--kart); }
