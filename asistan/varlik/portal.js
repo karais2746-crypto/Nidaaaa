@@ -1,5 +1,7 @@
 // Kurulum portalının davranışı: adımlar arası geçiş, arabaya bağlanma, kurulumun ekrana yansıması.
 import { Adb, Anahtar, UsbTasima, AdbHata } from './adb.js';
+import { apkOku, ApkHata } from './apk.js?v=9';
+import { yayindakiSurum, surumDosyasi } from './arka.js?v=9';
 import { kur, ozet256, KurulumHata, bilgiDenetle } from './kurucu.js';
 
 const bul = (s) => document.querySelector(s);
@@ -68,24 +70,39 @@ const mb = (n) => (n / 1e6).toFixed(n < 1e7 ? 1 : 0);
 
 // ------------------------------------------------------------------ sürüm bilgisi ve dosya
 
-function bilgiAl() {
-  if (!d.bilgiSozu) {
-    d.bilgiSozu = fetch('../surum.json', { cache: 'no-store' })
-      .then((y) => {
-        if (!y.ok) throw new Error('sürüm bilgisi alınamadı (' + y.status + ')');
-        return y.json();
-      })
-      .then((b) => {
-        bilgiDenetle(b);
-        if (typeof b.dosya !== 'string' || !/^[A-Za-z0-9_.-]+$/.test(b.dosya)) throw new KurulumHata('bilgi-bozuk', 'sürüm bilgisi okunamadı');
-        d.bilgi = b;
-        return b;
-      })
-      .catch((e) => {
-        d.bilgiSozu = null;
-        throw e;
-      });
+/** Sitenin kendi içindeki sürüm. */
+async function sitedekiSurum() {
+  const y = await fetch('../surum.json', { cache: 'no-store' });
+  if (!y.ok) throw new Error('sürüm bilgisi alınamadı (' + y.status + ')');
+  const b = bilgiDenetle(await y.json());
+  if (typeof b.dosya !== 'string' || !/^[A-Za-z0-9_.-]+$/.test(b.dosya)) throw new KurulumHata('bilgi-bozuk', 'sürüm bilgisi okunamadı');
+  return { surum: b.surum, surumKodu: b.surumKodu, boy: b.boy, sha256: b.sha256, adres: '../' + b.dosya, notlar: '' };
+}
+
+/** Yönetici panelinden yayınlanan sürüm. Hizmete ulaşılamazsa null: sitedeki sürümle devam edilir. */
+async function paneldekiSurum() {
+  try {
+    const y = await Promise.race([yayindakiSurum(), new Promise((_, olmadi) => setTimeout(() => olmadi(new Error('geç kaldı')), 6000))]);
+    const iyi = y && Number.isInteger(y.kod) && y.kod > 0 && Number.isInteger(y.boy) && y.boy > 0 && y.boy <= 52428800 && /^[0-9a-f]{64}$/.test(y.sha256) && /^[0-9A-Za-z.+-]{1,30}$/.test(y.ad);
+    return iyi ? { surum: y.ad, surumKodu: y.kod, boy: y.boy, sha256: y.sha256, adres: surumDosyasi(y.kod, y.sha256), notlar: String(y.notlar || '') } : null;
+  } catch {
+    return null;
   }
+}
+
+/** Kurulacak sürüm: ikisinden yenisi. Komutlarda geçen paket ve izinler buradan değil, indirilen dosyanın kendisinden okunur. */
+function bilgiAl() {
+  d.bilgiSozu ||= Promise.allSettled([sitedekiSurum(), paneldekiSurum()])
+    .then(([site, panel]) => {
+      const p = panel.value;
+      if (site.status === 'rejected' && !p) throw site.reason;
+      d.bilgi = p && !(site.value && site.value.surumKodu >= p.surumKodu) ? p : site.value;
+      return d.bilgi;
+    })
+    .catch((e) => {
+      d.bilgiSozu = null;
+      throw e;
+    });
   return d.bilgiSozu;
 }
 
@@ -101,7 +118,7 @@ async function apkAl(ilerleme) {
   const b = await bilgiAl();
   let y;
   try {
-    y = await fetch('../' + b.dosya);
+    y = await fetch(b.adres, { credentials: 'omit' });
   } catch (e) {
     throw new IndirmeHata('indirilemedi', String(e && e.message));
   }
@@ -124,6 +141,9 @@ async function apkAl(ilerleme) {
   }
   if (n !== b.boy) throw new IndirmeHata('bozuk', 'dosya yarım indi');
   if ((await ozet256(veri)) !== b.sha256) throw new IndirmeHata('bozuk', 'dosyanın özeti tutmuyor');
+  const ic = await apkOku(veri); // Asistan'ın kendisi değilse burada durur
+  if (ic.surumKodu !== b.surumKodu) throw new IndirmeHata('bozuk', 'dosyanın sürümü beklenenden farklı');
+  d.bilgi = { ...b, ...ic };
   d.apk = veri;
   return veri;
 }
@@ -246,6 +266,7 @@ function hataSozu(e) {
         return { baslik: 'Araba kurulumu kabul etmedi', yazi: 'Ayrıntılar bölümünde arabanın söylediği yazıyor. Yeniden dene; olmazsa destek merkezine git.' };
     }
   }
+  if (e instanceof ApkHata) return { baslik: 'Kurulum dosyası güvenli değil', yazi: 'Bu dosya Asistan’ın kendi dosyası değil, kurulumu durdurdum. Destek merkezine yaz.' };
   if (e instanceof IndirmeHata) {
     if (e.kod === 'bozuk') return { baslik: 'İndirilen dosya bozuk çıktı', yazi: 'Sayfayı yenileyip yeniden dene.' };
     return { baslik: 'Kurulum dosyası indirilemedi', yazi: 'İnternetini kontrol et, sonra yeniden dene.' };
@@ -524,3 +545,11 @@ if (UsbTasima.destek()) {
 history.replaceState({ ekran: 'tur' }, '');
 turSec('adb');
 baglanDurum('hazir');
+bilgiAl()
+  .then((b) => {
+    bul('#surum-yazi').textContent = 'Kurulacak sürüm: ' + b.surum;
+    bul('#surum-notlar').textContent = b.notlar;
+    bul('#surum-yeni').hidden = !b.notlar;
+    bul('#surum-satiri').hidden = false;
+  })
+  .catch(() => {}); // kurulumda yeniden denenir, hata orada gösterilir

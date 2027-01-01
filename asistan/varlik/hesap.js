@@ -1,5 +1,5 @@
 // Hesap sayfasının davranışı: giriş, kayıt, hesabım.
-import { ayarli, girisli, kullanici, kayitOl, girisYap, cikisYap, profilim, adDegistir, adrestenOturum, okunmamislar } from './arka.js?v=8';
+import { ayarli, girisli, kullanici, kayitOl, girisYap, cikisYap, profilim, adDegistir, adrestenOturum, okunmamislar } from './arka.js?v=9';
 
 let girisYeni = false; // bu sayfada şimdi mi giriş yapıldı?
 
@@ -58,7 +58,7 @@ function isaretle(alan, kotu) {
 // ------------------------------------------------------------------ hesabım
 
 /** Destek hattından ya da panelden gelindiyse girişten sonra oraya dönülür (yalnız bu sayfalar). */
-const DONUS = { hat: '../hat/', yonetici: '../yonetici/', kullanicilar: '../yonetici/kullanicilar/' }[new URLSearchParams(location.search).get('donus')];
+const DONUS = { hat: '../hat/', yonetici: '../yonetici/', kullanicilar: '../yonetici/kullanicilar/', surumler: '../yonetici/surumler/' }[new URLSearchParams(location.search).get('donus')];
 
 function okunmamisGoster(secici, sayi, yazi) {
   const e = bul(secici);

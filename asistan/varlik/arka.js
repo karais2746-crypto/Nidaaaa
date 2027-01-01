@@ -4,7 +4,7 @@ import { AYAR } from './ayar.js?v=1';
 const OTURUM_YERI = 'asistan.oturum';
 
 export class ArkaHata extends Error {
-  /** kod: ayarsiz | ag | bilgi-yanlis | kayitli | sifre-zayif | eposta-gecersiz | onay-bekliyor | posta-gitmez | engelli | kayit-kapali | cok-istek | oturum-yok | yetki-yok | konu-yok | gecersiz | kullanici-yok | yonetici-korunur | foto-kaldi | sunucu */
+  /** kod: ayarsiz | ag | bilgi-yanlis | kayitli | sifre-zayif | eposta-gecersiz | onay-bekliyor | posta-gitmez | engelli | kayit-kapali | cok-istek | oturum-yok | yetki-yok | konu-yok | gecersiz | kullanici-yok | yonetici-korunur | foto-kaldi | kod-yanlis | kod-gerek | kod-kapali | eski-surum | dosya-yok | surum-yok | sunucu */
   constructor(kod, ileti) {
     super(ileti || kod);
     this.kod = kod;
@@ -73,10 +73,16 @@ const HATA_KODLARI = {
   bad_jwt: 'oturum-yok',
   no_authorization: 'oturum-yok',
   user_not_found: 'oturum-yok',
+  mfa_verification_failed: 'kod-yanlis',
+  mfa_verification_rejected: 'kod-yanlis',
+  mfa_challenge_expired: 'kod-yanlis',
+  insufficient_aal: 'kod-gerek',
+  mfa_totp_enroll_not_enabled: 'kod-kapali',
+  mfa_totp_verify_not_enabled: 'kod-kapali',
 };
 
 /** Veri tabanındaki işlevlerin kendi verdiği hatalar (raise exception '…'). */
-const ISLEV_HATALARI = new Set(['engelli', 'cok-istek', 'yetki-yok', 'konu-yok', 'gecersiz', 'kullanici-yok', 'yonetici-korunur', 'foto-kaldi']);
+const ISLEV_HATALARI = new Set(['engelli', 'cok-istek', 'yetki-yok', 'konu-yok', 'gecersiz', 'kullanici-yok', 'yonetici-korunur', 'foto-kaldi', 'kod-gerek', 'eski-surum', 'dosya-yok', 'surum-yok']);
 
 async function istek(yol, { yontem = 'GET', govde, dosya, jeton, basliklar = {}, dosyaDon = false } = {}) {
   if (!ayarli()) throw new ArkaHata('ayarsiz');
@@ -302,4 +308,73 @@ export async function kullaniciSil(id) {
     await istek('/storage/v1/object/destek', { yontem: 'DELETE', govde: { prefixes: fotolar.slice(i, i + 100) }, jeton: await jeton() });
   }
   await islev('kullanici_sil', { p_id: id });
+}
+
+// ------------------------------------------------------------------ 6 haneli kod (telefondaki kod uygulaması)
+
+async function etmenler() {
+  const k = await istek('/auth/v1/user', { jeton: await jeton() });
+  return ((k && k.factors) || []).filter((f) => f.factor_type === 'totp');
+}
+
+/** Kurulmuş kod uygulamasının kimliği; kurulmamışsa null. */
+export const kodKimligi = async () => (await etmenler()).find((f) => f.status === 'verified')?.id || null;
+
+/** Kurulumu başlatır: { id, kare (SVG), anahtar, adres (otpauth://) }. Kod doğrulanana dek geçerli olmaz. */
+export async function kodKur() {
+  for (const f of await etmenler()) {
+    if (f.status !== 'verified') await istek('/auth/v1/factors/' + encodeURIComponent(f.id), { yontem: 'DELETE', jeton: await jeton() }); // yarım kalmış kurulum
+  }
+  const y = await istek('/auth/v1/factors', { yontem: 'POST', govde: { factor_type: 'totp', friendly_name: 'Asistan', issuer: 'Asistan' }, jeton: await jeton() });
+  if (!y || !y.id || !y.totp) throw new ArkaHata('sunucu');
+  return { id: y.id, kare: y.totp.qr_code || '', anahtar: y.totp.secret || '', adres: y.totp.uri || '' };
+}
+
+/** Kodu doğrular; oturum, kodla doğrulanmış oturuma yükselir. */
+export async function kodDogrula(id, kod) {
+  const yol = '/auth/v1/factors/' + encodeURIComponent(id);
+  const c = await istek(yol + '/challenge', { yontem: 'POST', govde: {}, jeton: await jeton() });
+  const y = await istek(yol + '/verify', { yontem: 'POST', govde: { challenge_id: c.id, code: kod }, jeton: await jeton() });
+  if (!y || !y.access_token || !y.user) throw new ArkaHata('sunucu');
+  yaz(oturumdan(y));
+}
+
+// ------------------------------------------------------------------ sürümler
+
+const SURUM_ALANLARI = 'kod,ad,boy,sha256,notlar,durum,olusturma';
+/** Yayındaki en yeni sürüm (giriş gerekmez); yoksa null. */
+export const yayindakiSurum = async () => liste(await istek(`/rest/v1/surumler?select=${SURUM_ALANLARI}&durum=eq.yayinda&order=kod.desc&limit=1`))[0] || null;
+/** Yöneticiye bütün sürümler, en yenisi önce. */
+export const surumler = async () => liste(await istek(`/rest/v1/surumler?select=${SURUM_ALANLARI}&order=kod.desc&limit=100`, { jeton: await jeton() }));
+export const surumDosyasi = (kod, sha256) => `${AYAR.url}/storage/v1/object/public/surumler/${kod}/${sha256}.apk`;
+export const surumYayinla = ({ kod, ad, boy, sha256, notlar }) => islev('surum_yayinla', { p_kod: kod, p_ad: ad, p_boy: boy, p_sha256: sha256, p_notlar: notlar });
+export const surumDurumu = (kod, durum) => islev('surum_durum', { p_kod: kod, p_durum: durum });
+
+/** Kurulum dosyasını yükler. ilerleme(oran). Aynı dosya daha önce yüklendiyse yeniden yüklemez. */
+export async function surumYukle(kod, sha256, dosya, ilerleme) {
+  const j = await jeton();
+  await new Promise((tamam, olmadi) => {
+    const x = new XMLHttpRequest();
+    x.open('POST', `${AYAR.url}/storage/v1/object/surumler/${kod}/${sha256}.apk`);
+    x.setRequestHeader('apikey', AYAR.anahtar);
+    x.setRequestHeader('Authorization', 'Bearer ' + j);
+    x.setRequestHeader('Content-Type', 'application/vnd.android.package-archive');
+    x.upload.onprogress = (o) => ilerleme(o.total ? o.loaded / o.total : 0);
+    x.onerror = () => olmadi(new ArkaHata('ag'));
+    x.onload = () => {
+      let y = {};
+      try {
+        y = JSON.parse(x.responseText) || {};
+      } catch {
+        /* gövdesiz yanıt */
+      }
+      const durum = String(y.statusCode || x.status);
+      if (x.status < 300 || durum === '409' || y.error === 'Duplicate') tamam();
+      else if (durum === '401') olmadi(new ArkaHata('oturum-yok'));
+      else if (durum === '403') olmadi(new ArkaHata('kod-gerek'));
+      else if (durum === '429') olmadi(new ArkaHata('cok-istek'));
+      else olmadi(new ArkaHata('sunucu', durum));
+    };
+    x.send(dosya);
+  });
 }

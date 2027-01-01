@@ -547,6 +547,31 @@ svg { display: block; }
 .onay-kutusu p { color: var(--ikinci); overflow-wrap: anywhere; }
 .onay-kutusu p.form-hata { color: var(--kirmizi); }
 
+/* ---------- yönetici paneli: sürümler ---------- */
+.surumler h1 { font-family: var(--baslik); font-weight: 700; font-size: clamp(28px, 4.4vw, 38px); line-height: 1.08; letter-spacing: -0.03em; }
+.kutu { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: clamp(20px, 4vw, 28px); border: 1px solid var(--kenar); border-radius: 20px; background: var(--kart); }
+.kutu h2 { font-family: var(--baslik); font-weight: 600; font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; }
+.kutu p { color: var(--ikinci); max-width: 64ch; }
+.kutu p b { color: var(--murekkep); font-weight: 600; }
+.kutu .form-hata { width: 100%; max-width: none; color: var(--kirmizi); }
+.kutu > div { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.koruma-adimlar { width: 100%; display: flex; flex-direction: column; gap: 22px; list-style: decimal; padding-left: 20px; }
+.koruma-adimlar li > * { margin-top: 10px; }
+.koruma-adimlar li > b { margin-top: 0; font-weight: 600; }
+.koruma-adimlar img { display: block; border: 1px solid var(--kenar2); border-radius: 12px; background: #FFFFFF; }
+.koruma-adimlar summary { min-height: 44px; display: flex; align-items: center; color: var(--ikinci); font-size: 15px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.koruma-adimlar form { display: flex; flex-wrap: wrap; gap: 10px; }
+.koruma-adimlar form .alan { width: 190px; }
+.kutu p.anahtar { font: 600 16px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--murekkep); overflow-wrap: anywhere; user-select: all; }
+.alan input.kod-alani { font-size: 22px; letter-spacing: 0.18em; font-variant-numeric: tabular-nums; }
+.kutu p.dosya-tamam { padding: 10px 14px; border-radius: 12px; background: #ECFDF3; border: 1px solid #ABEFC6; color: var(--yesil); font-weight: 500; }
+.yayin-rozet { font-size: 12px; font-weight: 600; color: var(--yesil); background: #ECFDF3; border: 1px solid #ABEFC6; border-radius: 999px; padding: 1px 10px; }
+.kullanici .surum-not { color: var(--ikinci); font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.onay-kutusu form { display: flex; flex-direction: column; gap: 14px; }
+.surum-satiri { color: var(--soluk); font-size: 15px; }
+.surum-satiri summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; color: var(--ikinci); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.surum-satiri details p { max-width: 64ch; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ikinci); }
+
 /* ---------- üst çubuk: dar ekranlar ---------- */
 @media (max-width: 519px) { .ust .ic, .portal-ust .ic, .ust-menu { gap: 10px; } }
 @media (max-width: 389px) {
