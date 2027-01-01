@@ -580,3 +580,41 @@ svg { display: block; }
   .ust .dugme.kucuk, .portal-ust .dugme.kucuk { padding: 0 12px; }
 }
 @media (max-width: 349px) { .ust .marka-ad, .portal-ust .marka-ad { display: none; } }
+
+/* ---- dosya yükleme sayfası (arabadaki QR ile açılır) ---- */
+.yukle-govde { flex: 1 1 0; width: 100%; max-width: 560px; margin: 0 auto; padding: clamp(16px, 4vh, 40px) 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+.yukle-govde > .hesap-kart { max-width: none; margin: 0; }
+.yukle-simge { width: 56px; height: 56px; border-radius: 16px; background: var(--vurgu-acik); color: var(--vurgu); display: grid; place-items: center; }
+.yukle-adimlar { width: 100%; display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
+.yukle-adimlar li { display: flex; align-items: flex-start; gap: 12px; color: var(--ikinci); }
+.yukle-adimlar .no { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--vurgu-acik); color: var(--vurgu-koyu); font-size: 14px; font-weight: 600; display: grid; place-items: center; }
+.yukle-adimlar b { color: var(--murekkep); font-weight: 600; }
+.yukle-durum { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; width: 100%; font-size: 15px; color: var(--yesil); }
+.yukle-durum .bagli { display: inline-flex; align-items: center; gap: 10px; }
+.yukle-durum .nokta { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--yesil-dolu); box-shadow: 0 0 0 4px var(--yesil-acik); }
+.yukle-durum .kalan { color: var(--soluk); font-size: 14px; font-variant-numeric: tabular-nums; }
+.yukle-sec { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 18px; border-radius: 18px; border: 2px dashed var(--vurgu-kenar); background: var(--secili); color: var(--vurgu); text-align: center; cursor: pointer; }
+.yukle-sec:hover { background: var(--vurgu-acik); }
+.yukle-sec:focus-within { outline: 3px solid #C7DAFF; outline-offset: 2px; }
+.yukle-sec input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.yukle-sec .buyuk { font-family: var(--baslik); font-weight: 600; font-size: 20px; color: var(--vurgu-koyu); }
+.yukle-sec .kucuk { font-size: 14px; color: var(--ikinci); }
+.hesap-kart p.yukle-kilit { display: flex; align-items: center; gap: 8px; color: var(--soluk); }
+.yukle-kilit svg { flex: none; }
+.yukle-liste { border: 1px solid var(--kenar); background: var(--kart); border-radius: 24px; padding: 20px clamp(16px, 4vw, 24px); display: flex; flex-direction: column; gap: 6px; }
+.yukle-liste h2 { font-family: var(--baslik); font-weight: 600; font-size: 19px; letter-spacing: -0.015em; }
+.yukle-liste .kucuk-not { font-size: 13px; color: var(--soluk); margin-top: 6px; }
+.yukle-satir { padding: 12px 0; display: flex; flex-direction: column; gap: 8px; }
+.yukle-satir + .yukle-satir { border-top: 1px solid var(--kenar); }
+.yukle-satir .satir-ust { display: flex; align-items: baseline; gap: 12px; }
+.yukle-satir .ad { flex: 1 1 0; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.yukle-satir .boy { flex: none; font-size: 14px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.yukle-satir .satir-alt { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.yukle-satir .durum { font-size: 14px; color: var(--ikinci); font-variant-numeric: tabular-nums; }
+.yukle-satir .yazi-dugme { padding: 4px 2px; font-size: 14px; flex: none; }
+.yukle-satir[data-durum="indi"] .durum, .yukle-satir[data-durum="dogrulandi"] .durum { color: var(--yesil); font-weight: 600; }
+.yukle-satir[data-durum="indi"] .durum::before, .yukle-satir[data-durum="dogrulandi"] .durum::before { content: "✓ "; }
+.yukle-satir[data-durum="olmadi"] .durum { color: var(--kirmizi); }
+.yukle-satir[data-durum="iptal"] .ad, .yukle-satir[data-durum="silindi"] .ad { color: var(--soluk); font-weight: 500; }
+.yukle-alt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 0 6px; font-size: 13px; color: var(--soluk); }
+.yukle-alt .yazi-dugme { padding: 6px 0; font-size: 14px; }

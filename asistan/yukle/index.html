@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistan · Dosya yükle</title>
+<meta name="description" content="Telefonundaki dosyayı arabadaki Asistan'a gönder.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFFFFF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://mwzlpsuuttehchjedgvu.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../varlik/simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../varlik/simge-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../varlik/stil.css?v=11">
+</head>
+<body class="portal yukle-sayfa">
+
+<header class="portal-ust">
+<div class="ic">
+<div class="portal-marka">
+<a class="marka" href="../" aria-label="Asistan tanıtım sayfası">
+<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1F5FE0"/><path d="M14.5 33.5L24 14l9.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30.2" r="2.8" fill="#8CF3F7"/></svg>
+<span class="marka-ad">Asistan</span>
+</a>
+<span class="bolum-adi">Dosya yükle</span>
+</div>
+</div>
+</header>
+
+<noscript><p class="js-yok">Bu sayfa için tarayıcında JavaScript açık olmalı.</p></noscript>
+
+<main class="yukle-govde">
+
+<!-- bağlanıyor -->
+<section class="hesap-kart orta" data-hal="yukleniyor">
+<svg class="donen" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1F5FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+<p>Arabaya bağlanıyor…</p>
+</section>
+
+<!-- adres QR'dan gelmedi -->
+<section class="hesap-kart" data-hal="kod-yok" hidden>
+<span class="yukle-simge" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 19.5h1.5M19 14h1"/></svg></span>
+<h1 tabindex="-1">Bu sayfa arabadaki QR ile açılır</h1>
+<p>Dosya göndermek için arabadaki ekranda çıkan QR’ı telefonunun kamerasıyla okut.</p>
+<ol class="yukle-adimlar">
+<li><span class="no">1</span><span>Arabada <b>Asistan</b> menüsünden <b>Web Yönetim Merkezi</b>’ni aç.</span></li>
+<li><span class="no">2</span><span>Ekrandaki QR’ı telefonunla okut.</span></li>
+<li><span class="no">3</span><span>Açılan sayfadan dosyanı seç; araba kendisi indirir.</span></li>
+</ol>
+</section>
+
+<!-- kodun süresi dolmuş -->
+<section class="hesap-kart" data-hal="bitti" hidden>
+<span class="durum-etiketi">Süresi doldu</span>
+<h1 tabindex="-1">Bu kodun süresi doldu</h1>
+<p>Arabadaki ekranda <b>Yeni kod</b>’a bas ve çıkan QR’ı yeniden okut. Başlamış yüklemeler etkilenmez.</p>
+</section>
+
+<!-- bağlanılamadı -->
+<section class="hesap-kart" data-hal="hata" hidden>
+<span class="durum-etiketi kirmizi">Bağlanılamadı</span>
+<h1 tabindex="-1">Sunucuya ulaşılamadı</h1>
+<p id="hata-yazi">İnternet bağlantını kontrol edip yeniden dene.</p>
+<button type="button" class="dugme" id="yeniden">Yeniden dene</button>
+</section>
+
+<!-- hazır: dosya seç -->
+<section class="hesap-kart yukle-kart" data-hal="hazir" hidden>
+<div class="yukle-durum"><span class="bagli"><span class="nokta" aria-hidden="true"></span><b>Arabaya bağlandı</b></span><span id="kalan" class="kalan"></span></div>
+<h1 tabindex="-1">Arabaya dosya gönder</h1>
+<label class="yukle-sec" id="sec-etiket">
+<input type="file" id="dosya" multiple>
+<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4.5M7.5 9L12 4.5 16.5 9"/><path d="M4.5 15.5v2.3A1.7 1.7 0 0 0 6.2 19.5h11.6a1.7 1.7 0 0 0 1.7-1.7v-2.3"/></svg>
+<span class="buyuk">Dosya seç</span>
+<span class="kucuk">Uygulama (APK) ya da başka bir dosya · her biri en çok 300 MB</span>
+</label>
+<p class="kucuk-not yukle-kilit"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/></svg><span>Dosyalar bu telefonda şifrelenir; yalnız araban açabilir.</span></p>
+</section>
+
+<!-- gönderilenler: hangi hâlde olursa olsun görünür -->
+<section class="yukle-liste" id="liste-kart" aria-labelledby="liste-baslik" hidden>
+<h2 id="liste-baslik">Gönderilenler</h2>
+<ul id="dosyalar"></ul>
+<p class="kucuk-not" id="liste-not">Yükleme bitene kadar bu sayfayı açık tut.</p>
+</section>
+
+<p class="yukle-alt" data-hal-ek="hazir" hidden><button type="button" class="yazi-dugme" id="deneme">Deneme dosyası gönder</button><span>Bağlantıyı sınamak için 9 MB’lık bir deneme dosyası yollar.</span></p>
+
+<p class="gizli-yazi" id="duyuru" role="status" aria-live="polite"></p>
+
+</main>
+
+<script type="module" src="../varlik/yukle.js?v=11"></script>
+</body>
+</html>
