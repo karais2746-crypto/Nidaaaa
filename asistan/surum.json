@@ -1,0 +1,25 @@
+{
+  "ad": "Asistan",
+  "paket": "com.asistan.kokpit",
+  "surum": "0.3.117",
+  "surumKodu": 117,
+  "dosya": "Asistan.apk",
+  "boy": 32218357,
+  "sha256": "ca8588a659952d9d6cf0088e5da06008ee58b450476271d3a2582e81bc47da5e",
+  "izinler": [
+    "android.permission.WRITE_SECURE_SETTINGS",
+    "android.permission.RECORD_AUDIO",
+    "android.permission.READ_CONTACTS",
+    "android.permission.CALL_PHONE",
+    "android.permission.ANSWER_PHONE_CALLS",
+    "android.permission.READ_CALL_LOG",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.ACCESS_COARSE_LOCATION"
+  ],
+  "uygulamaIzinleri": [
+    "SYSTEM_ALERT_WINDOW",
+    "WRITE_SETTINGS"
+  ],
+  "bildirim": "com.asistan.kokpit/com.asistan.kokpit.BildirimServisi",
+  "tus": "com.asistan.kokpit/com.asistan.kokpit.TusServisi"
+}

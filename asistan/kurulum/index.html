@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asistan · Kurulum portalı</title>
+<meta name="description" content="Asistan’ı arabana kur: kabloyla bilgisayardan ya da Android telefondan, ya da USB bellekle.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../varlik/simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../varlik/simge-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../varlik/stil.css">
+</head>
+<body class="portal">
+
+<header class="portal-ust">
+<div class="ic">
+<div class="portal-marka">
+<a class="marka" href="../" aria-label="Asistan tanıtım sayfası">
+<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1F5FE0"/><path d="M14.5 33.5L24 14l9.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30.2" r="2.8" fill="#8CF3F7"/></svg>
+<span class="marka-ad">Asistan</span>
+</a>
+<span class="bolum-adi">Kurulum portalı</span>
+<span class="deneme-etiket" title="Kabloyla kurulum henüz gerçek arabada denenmedi">Deneme</span>
+</div>
+<span class="cip" id="cip" data-durum="yok" role="status"><span class="nokta" aria-hidden="true"></span><span id="cip-yazi">Bağlı değil</span></span>
+</div>
+</header>
+
+<noscript><p class="js-yok">Kurulum portalı için tarayıcında JavaScript açık olmalı.</p></noscript>
+
+<main class="portal-govde">
+
+<ol class="adim-cubugu" id="cubuk" aria-label="Kurulum adımları">
+<li data-durum="simdi"><span class="cizgi"></span><span class="ad"><span>1</span><span>Tür</span></span></li>
+<li><span class="cizgi"></span><span class="ad"><span>2</span><span>Hazırlık</span></span></li>
+<li><span class="cizgi"></span><span class="ad"><span>3</span><span>Bağlan</span></span></li>
+<li><span class="cizgi"></span><span class="ad"><span>4</span><span>Kur</span></span></li>
+<li><span class="cizgi"></span><span class="ad"><span>5</span><span>Bitti</span></span></li>
+</ol>
+
+<!-- 1 · Tür -->
+<section class="adim" data-ekran="tur">
+<div class="adim-baslik">
+<h1 tabindex="-1">Kurulum türünü seç</h1>
+<p>Arabanın ekranında ADB açılabiliyor mu? Ona göre seç.</p>
+</div>
+<button type="button" class="yardim-dugme" id="bul-ac">
+<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1F5FE0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8M12 16.8h.01"/></svg>
+<span class="yazi"><b>Hangisini seçeceğini bilmiyor musun?</b><span>Arabanın ekranına bakarak bir dakikada bulalım.</span></span>
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F5FE0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</button>
+<div class="secenekler">
+<button type="button" class="secenek" id="sec-adb" aria-pressed="true">
+<span class="ust-sira"><span class="simge-kutu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F5FE0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v5M15 3v5M7 8h10v3.5a5 5 0 0 1-10 0V8zM12 16.5V21"/></svg></span><span class="yuvarlak" aria-hidden="true"></span></span>
+<span class="ad">ADB Mevcut</span>
+<span class="aciklama">Arabanda ADB açılabiliyor. Asistan kabloyla, bilgisayardan ya da Android telefondan kurulur.</span>
+<span class="etiket">Kabloyla</span>
+</button>
+<button type="button" class="secenek" id="sec-kapali" aria-pressed="false">
+<span class="ust-sira"><span class="simge-kutu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F5FE0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9V3h8v6M6.5 9h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9zM10.5 5.6v.8M13.5 5.6v.8"/></svg></span><span class="yuvarlak" aria-hidden="true"></span></span>
+<span class="ad">ADB Açık Değil</span>
+<span class="aciklama">ADB açılmıyor ya da kilitli. Kurulum dosyasını USB bellekle arabaya taşırsın.</span>
+<span class="etiket">USB bellekle</span>
+</button>
+</div>
+<div class="satir saga">
+<button type="button" class="dugme" id="tur-devam">Devam</button>
+</div>
+</section>
+
+<!-- Hangisi sana uyar? -->
+<section class="adim" data-ekran="bul" hidden>
+<div class="adim-baslik">
+<h1 tabindex="-1">Hangisi sana uyar?</h1>
+<p>Arabanın ekranında ayarları aç. “USB hata ayıklama” ya da “ADB” yazan bir anahtar ara.</p>
+</div>
+<div class="secenekler">
+<button type="button" class="secenek duz" id="bul-adb">
+<span class="simge-kutu yesil"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#067647" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 9.6"/></svg></span>
+<span class="ad">Anahtarı buldum, açabiliyorum</span>
+<span class="aciklama">Sana uyan: ADB Mevcut. Kabloyla kurarız.</span>
+</button>
+<button type="button" class="secenek duz" id="bul-kapali">
+<span class="simge-kutu kehribar"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>
+<span class="ad">Bulamadım, açılmıyor ya da şifre istiyor</span>
+<span class="aciklama">Sana uyan: ADB Açık Değil. USB bellekle kurarız; arabanın kilidine dokunmayız.</span>
+</button>
+</div>
+<div class="satir">
+<button type="button" class="dugme ikinci" data-git="tur">Geri</button>
+</div>
+</section>
+
+<!-- 2 · Hazırlık -->
+<section class="adim" data-ekran="hazirlik" hidden>
+<div class="adim-baslik">
+<h1 tabindex="-1">Başlamadan önce</h1>
+<p>Üçü de tamamsa devam et.</p>
+</div>
+<div class="kontroller">
+<button type="button" class="kontrol" aria-pressed="false" data-kontrol="0">
+<span class="kutu" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span>
+<span class="yazi"><b>Arabada ADB’yi açtım.</b><span>Arabanın ayarlarında “USB hata ayıklama” açık olmalı.</span></span>
+</button>
+<button type="button" class="kontrol" aria-pressed="false" data-kontrol="1">
+<span class="kutu" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span>
+<span class="yazi"><b>Chrome, Edge ya da Opera kullanıyorum.</b><span>iPhone ve iPad’de olmaz; Safari ve Firefox USB’ye bağlanamaz.</span><span id="tarayici-durum" class="iyi" hidden></span></span>
+</button>
+<button type="button" class="kontrol" aria-pressed="false" data-kontrol="2">
+<span class="kutu" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 8"/></svg></span>
+<span class="yazi"><b>Kabloyu taktım.</b><span>İki ucu da erkek USB-A kablo. Telefondan bağlanıyorsan ayrıca OTG adaptörü gerekir.</span></span>
+</button>
+</div>
+<div class="uyari" id="tarayici-uyari" hidden>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3L12 4zM12 10v4.5M12 17.4h.01"/></svg>
+<span><b>Bu tarayıcıyla kabloyla kurulum yapılamıyor.</b>Sayfayı bilgisayarda Chrome, Edge ya da Opera ile, ya da Android telefonda Chrome ile aç. İstersen USB bellekle de kurabilirsin.</span>
+</div>
+<div class="satir iki-uc">
+<button type="button" class="dugme ikinci" data-git="tur">Geri</button>
+<span class="satir">
+<button type="button" class="dugme ikinci" id="hazirlik-bellek" hidden>USB bellekle kur</button>
+<button type="button" class="dugme" id="hazirlik-devam" disabled>Devam</button>
+</span>
+</div>
+</section>
+
+<!-- ADB Açık Değil · USB bellek -->
+<section class="adim" data-ekran="bellek" hidden>
+<div class="adim-baslik">
+<h1 tabindex="-1">USB bellekle kurulum</h1>
+<p>ADB’si kapalı arabalar için. Bu yol arabanın kilidine dokunmaz.</p>
+</div>
+<ol class="sirali">
+<li>
+<span class="no" aria-hidden="true">1</span>
+<span class="yazi"><b>Kurulum dosyasını indir</b><span id="dosya-bilgi">Asistan.apk</span></span>
+<a class="dugme kucuk" id="indir" href="../Asistan.apk" download="Asistan.apk">Dosyayı indir</a>
+</li>
+<li>
+<span class="no" aria-hidden="true">2</span>
+<span class="yazi"><b>USB belleğe kopyala</b><span>Dosyayı belleğin ana klasörüne koyman yeter.</span></span>
+</li>
+<li>
+<span class="no" aria-hidden="true">3</span>
+<span class="yazi"><b>Belleği arabaya tak ve kur</b><span>Arabanın ekranında dosyayı aç, Asistan.apk’ya dokun ve kur.</span></span>
+</li>
+</ol>
+<div class="satir iki-uc">
+<button type="button" class="dugme ikinci" data-git="tur">Geri</button>
+<button type="button" class="dugme" id="bellek-bitti">Kurdum</button>
+</div>
+</section>
+
+<!-- 3 · Bağlan -->
+<section class="adim" data-ekran="baglan" hidden>
+<div class="baglan-kart" aria-live="polite">
+<div class="cizim" id="cizim" data-durum="hazir" aria-hidden="true">
+<div class="sira">
+<svg class="bilgisayar" viewBox="0 0 64 64" fill="none" stroke="#475467" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="14" width="40" height="27" rx="3.5"/><path d="M5 48h54M27 48v-1.5h10V48"/></svg>
+<span class="kablo"></span>
+<span class="rozet">
+<svg class="fis" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#475467" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M7 8h10v3.5a5 5 0 0 1-10 0V8zM12 16.5V21"/></svg>
+<svg class="donen" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1F5FE0" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+<svg class="unlem" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#B45309" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v7.5M12 17.6h.01"/></svg>
+</span>
+<span class="kablo"></span>
+<svg class="araba" viewBox="0 0 136 64" fill="none"><rect x="2" y="7" width="132" height="50" rx="10" fill="#0E1726"/><path d="M59.5 41.5L68 24l8.5 17.5" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="68" cy="38.6" r="2.3" fill="#8CF3F7"/></svg>
+</div>
+<div class="adlar"><span>Bilgisayar ya da telefon</span><span>Arabanın ekranı</span></div>
+</div>
+<span class="durum-etiketi" id="baglan-etiket" hidden></span>
+<h1 tabindex="-1" id="baglan-baslik">Arabayı bağla</h1>
+<p id="baglan-yazi">Düğmeye bas. Tarayıcı küçük bir pencere açar; listeden arabanı seçip “Bağlan”a bas.</p>
+<p class="bekleme" id="baglan-bekleme" hidden></p>
+<button type="button" class="dugme" id="baglan-dugme">Arabayı bağla</button>
+</div>
+<ol class="ipuclari" id="ipuclari" hidden>
+<li><span class="no" aria-hidden="true">1</span><b>Kablo doğru mu?</b><span class="yazi">İki ucu da erkek USB-A olmalı. Telefon şarj kablosu olmaz.</span></li>
+<li><span class="no" aria-hidden="true">2</span><b>Arabada ADB açık mı?</b><span class="yazi">Kapalıysa araba listede çıkmaz. Açılmıyorsa USB bellekle kur.</span></li>
+<li><span class="no" aria-hidden="true">3</span><b>Kabloyu çıkarıp tak</b><span class="yazi">Arabanın öbür USB girişini de dene. Telefondaysan OTG adaptörü şart.</span></li>
+</ol>
+<div class="satir">
+<button type="button" class="dugme ikinci" id="baglan-geri">Geri</button>
+<button type="button" class="dugme ikinci" id="baglan-bellek" hidden>USB bellekle kur</button>
+</div>
+</section>
+
+<!-- 4 · Kur -->
+<section class="adim" data-ekran="kur" hidden>
+<div class="adim-baslik">
+<h1 tabindex="-1">Asistan kuruluyor</h1>
+<p>Kabloyu çıkarma, bu sayfayı kapatma.</p>
+</div>
+<div class="ilerleme-kart">
+<div class="ilerleme-ust">
+<span class="yuzde" id="yuzde">0%</span>
+<span class="durum" id="kur-durum" aria-live="polite">Başlıyor</span>
+</div>
+<div class="cubuk" role="progressbar" aria-label="Kurulum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cubuk-ilerleme"><div id="cubuk-dolgu"></div></div>
+<ul class="isler" id="isler">
+<li data-is="gonder" data-durum="bekliyor"><span class="im" aria-hidden="true"><svg class="tamam" viewBox="0 0 24 24" width="24" height="24" fill="none"><circle cx="12" cy="12" r="10" fill="#1F5FE0"/><path d="M7.5 12.4l3 3L16.5 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="donen" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F5FE0" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg><svg class="bos" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#B8C2D0" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg></span><span class="yazi"><b>Asistan arabaya gönderiliyor</b><span id="gonder-alt" hidden></span></span></li>
+<li data-is="kur" data-durum="bekliyor"><span class="im" aria-hidden="true"><svg class="tamam" viewBox="0 0 24 24" width="24" height="24" fill="none"><circle cx="12" cy="12" r="10" fill="#1F5FE0"/><path d="M7.5 12.4l3 3L16.5 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="donen" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F5FE0" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg><svg class="bos" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#B8C2D0" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg></span><span class="yazi"><b>Kuruluyor</b></span></li>
+<li data-is="izin" data-durum="bekliyor"><span class="im" aria-hidden="true"><svg class="tamam" viewBox="0 0 24 24" width="24" height="24" fill="none"><circle cx="12" cy="12" r="10" fill="#1F5FE0"/><path d="M7.5 12.4l3 3L16.5 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="donen" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F5FE0" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg><svg class="bos" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#B8C2D0" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg></span><span class="yazi"><b>İzinler açılıyor</b><span>Mikrofon, ekran üstünde gösterme, tuş kontrolü</span></span></li>
+<li data-is="son" data-durum="bekliyor"><span class="im" aria-hidden="true"><svg class="tamam" viewBox="0 0 24 24" width="24" height="24" fill="none"><circle cx="12" cy="12" r="10" fill="#1F5FE0"/><path d="M7.5 12.4l3 3L16.5 9.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="donen" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#1F5FE0" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg><svg class="bos" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#B8C2D0" stroke-width="1.8"><circle cx="12" cy="12" r="9"/></svg></span><span class="yazi"><b>Son kontroller</b></span></li>
+</ul>
+</div>
+</section>
+
+<!-- 5 · Bitti -->
+<section class="adim bitti" data-ekran="bitti" hidden>
+<svg viewBox="0 0 96 96" width="92" height="92" fill="none" aria-hidden="true"><rect x="4" y="4" width="76" height="76" rx="21" fill="#1F5FE0"/><path d="M27 57L42 26.2 57 57" stroke="#FFFFFF" stroke-width="7.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="42" cy="51.8" r="4.4" fill="#8CF3F7"/><circle cx="76" cy="76" r="17" fill="#079455" stroke="#F6F8FB" stroke-width="5"/><path d="M68.8 76.4l4.8 4.8 9.8-10.2" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h1 tabindex="-1">Asistan arabanda.</h1>
+<p>Arabanın ekranında Asistan’ı aç. İlk açılışta senden Google anahtarını ister; sonra seslenmen yeter.</p>
+<div class="uyari" id="bitti-uyari" hidden>
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3L12 4zM12 10v4.5M12 17.4h.01"/></svg>
+<span><b>Bazı izinler açılamadı.</b><span id="bitti-uyari-yazi"></span></span>
+</div>
+<div class="satir">
+<a class="dugme" href="../">Tanıtım sayfasına dön</a>
+<button type="button" class="dugme ikinci" id="bastan">Başka bir arabaya kur</button>
+</div>
+</section>
+
+<details class="ayrinti" id="ayrinti" hidden>
+<summary>Ayrıntılar</summary>
+<div class="kutu">
+<pre id="gunluk"></pre>
+<button type="button" class="dugme ikinci" id="kopyala">Kopyala</button>
+</div>
+</details>
+
+</main>
+
+<script type="module" src="../varlik/portal.js"></script>
+</body>
+</html>
