@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Asistan · İzin ve Yetkiler</title>
+<meta name="description" content="Asistan yönetici paneli.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFFFFF">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://mwzlpsuuttehchjedgvu.supabase.co; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="../../varlik/simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../varlik/simge-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../../varlik/stil.css?v=12">
+</head>
+<body class="portal">
+
+<header class="portal-ust">
+<div class="ic">
+<div class="portal-marka">
+<a class="marka" href="../../" aria-label="Asistan tanıtım sayfası">
+<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1F5FE0"/><path d="M14.5 33.5L24 14l9.5 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="30.2" r="2.8" fill="#8CF3F7"/></svg>
+<span class="marka-ad">Asistan</span>
+</a>
+<span class="bolum-adi">Yönetici paneli</span>
+</div>
+<a class="hesap-baglanti" href="../../hesap/"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 19.6c.9-3.5 3.7-5.4 7.2-5.4s6.3 1.9 7.2 5.4"/></svg><span>Hesabım</span></a>
+</div>
+</header>
+
+<nav class="panel-menu" aria-label="Yönetici paneli">
+<div class="ic">
+<a href="../">Yazışmalar</a>
+<a href="../kullanicilar/">Kullanıcılar</a>
+<a href="../surumler/">Sürümler</a>
+<a href="../izinler/" aria-current="page">İzin ve Yetkiler</a>
+</div>
+</nav>
+
+<noscript><p class="js-yok">Bu sayfa için tarayıcında JavaScript açık olmalı.</p></noscript>
+
+<main class="portal-govde">
+
+<!-- yükleniyor -->
+<section class="hesap-kart orta" data-hal="yukleniyor">
+<svg class="donen" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#1F5FE0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+<p>Yükleniyor…</p>
+</section>
+
+<section class="hesap-kart" data-hal="kapi" hidden>
+<h1 tabindex="-1">Önce giriş yap</h1>
+<p>Bu tarayıcıda giriş yapılmamış. Yönetici hesabınla giriş yapınca panel açılır.</p>
+<div class="satir">
+<a class="dugme" href="../../hesap/?donus=izinler">Giriş yap</a>
+</div>
+</section>
+
+<section class="hesap-kart" data-hal="yetkisiz" hidden>
+<h1 tabindex="-1">Bu sayfa yöneticilere açık</h1>
+<p>Hesabının yönetici yetkisi yok.</p>
+<a class="dugme ikinci" href="../../hesap/">Hesabıma dön</a>
+</section>
+
+<section class="hesap-kart" data-hal="hata" hidden>
+<span class="durum-etiketi kirmizi">Olmadı</span>
+<h1 tabindex="-1">İzin listesine ulaşamadım</h1>
+<p id="hata-yazi"></p>
+<button type="button" class="dugme" id="yeniden">Yeniden dene</button>
+</section>
+
+<section class="kullanicilar izinler" data-hal="liste" hidden>
+<div class="kullanici-ust">
+<h1>İzin ve Yetkiler</h1>
+<label class="alan arama"><span class="gizli-yazi">İzin ara</span><input type="search" id="ara" placeholder="İzin ara: konum, bluetooth, pm…" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></label>
+</div>
+
+<article class="kutu izin-giris">
+<h2>Depodan kurulan uygulamalara ne verilsin?</h2>
+<p>Açık bıraktıkların, Uygulama Depo’dan kurduğun uygulamalara verilir. Uygulamanın hiç istemediği izin ona verilmez.</p>
+<p><b>Nasıl verilir:</b> kurulum portalı, arabaya kabloyla bağlanınca verir; arabanın ADB bağlantısı açık olmalı. <b>ADB’si kapalı arabada</b> bu izinler dışarıdan verilemez; uygulama kendi izinlerini ilk açılışta sorar.</p>
+<p class="izin-asama"><span class="durum-etiketi">1. aşama</span> Şu an seçim kaydediliyor. Portalda uygulanması sıradaki aşama.</p>
+</article>
+
+<div class="izin-cubuk" id="cubuk">
+<div class="izin-cubuk-ust">
+<p class="izin-sayi" id="sayi" aria-live="polite"></p>
+<button type="button" class="dugme kucuk" id="kaydet" disabled>Kaydet</button>
+</div>
+<div class="izin-cubuk-alt">
+<button type="button" class="izin-toplu" id="hepsi">Tümünü aç</button>
+<button type="button" class="izin-toplu" id="hicbiri">Tümünü kapat</button>
+<p class="izin-durum" id="durum" role="status"></p>
+</div>
+</div>
+
+<div class="sekmeler" role="group" aria-label="İzinleri süz">
+<button type="button" data-kaynak="hepsi" aria-pressed="true">Tümü <b id="say-hepsi"></b></button>
+<button type="button" data-kaynak="liste" aria-pressed="false">Senin listen <b id="say-liste"></b></button>
+<button type="button" data-kaynak="microg" aria-pressed="false">microG sayfası <b id="say-microg"></b></button>
+</div>
+<p class="izin-sonuc" id="sonuc" role="status"></p>
+
+<div id="gruplar"></div>
+<p class="bos-not" id="bos" hidden>Aradığın izin listede yok.</p>
+<p class="izin-kaynak-not"><b>Senin listen:</b> “Tüm izinler” ve “Tüm yetkiler” diye gönderdiklerin. <b>microG sayfası:</b> Uptodown’daki microG Services (GmsCore) sayfasında yazan 53 izin.</p>
+</section>
+
+</main>
+
+<script type="module" src="../../varlik/izinler.js?v=12"></script>
+</body>
+</html>

@@ -357,6 +357,11 @@ export const surumDosyasi = (kod, sha256) => `${AYAR.url}/storage/v1/object/publ
 export const surumYayinla = ({ kod, ad, boy, sha256, notlar }) => islev('surum_yayinla', { p_kod: kod, p_ad: ad, p_boy: boy, p_sha256: sha256, p_notlar: notlar });
 export const surumDurumu = (kod, durum) => islev('surum_durum', { p_kod: kod, p_durum: durum });
 
+// ---- İzin ve Yetkiler: depodan kurulan uygulamalara verilecek izinlerin seçimi (okuması herkese açık, yazması yöneticiye)
+/** Dönen: { secili: [kimlik…], degisti } ya da hiç kaydedilmediyse null. */
+export const izinSecimi = async () => liste(await istek('/rest/v1/izin_secimi?select=secili,degisti&limit=1'))[0] || null;
+export const izinSecimiYaz = (secili) => islev('izin_secimi_yaz', { p_secili: secili });
+
 /** Kurulum dosyasını yükler. ilerleme(oran). Aynı dosya daha önce yüklendiyse yeniden yüklemez. */
 export async function surumYukle(kod, sha256, dosya, ilerleme) {
   const j = await jeton();
