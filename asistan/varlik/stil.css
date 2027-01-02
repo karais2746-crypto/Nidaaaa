@@ -726,3 +726,26 @@ svg { display: block; }
 .izin-sonuclar li[data-sonuc="olmadi"] .yazi span { color: var(--kirmizi); }
 #sonuc-ilerleme[hidden] { display: none; }
 .onay-liste { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; list-style: disc; color: var(--murekkep); font-weight: 500; }
+
+/* ---------- yönetici paneli: kalıcı uygulamalar ---------- */
+/* menü beş başlık oldu: dar ekranda yana kayar; sağ kenardaki soluklaşma devamı olduğunu gösterir */
+@media (max-width: 640px) { .panel-menu .ic { scroll-padding-inline: 24px; -webkit-mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to right, transparent, #000 22px, #000 calc(100% - 22px), transparent); } .panel-menu .ic::after { content: ''; flex: none; width: 8px; } }
+.kalici h1 { font-family: var(--baslik); font-weight: 700; font-size: clamp(28px, 4.4vw, 38px); line-height: 1.08; letter-spacing: -0.03em; }
+.kalici-asama { display: flex; align-items: flex-start; gap: 10px; }
+.kalici-asama .durum-etiketi { flex: none; }
+@media (max-width: 480px) { .kalici-asama { flex-direction: column; gap: 8px; } }
+.kutu p.kalici-acik { font-size: 14px; color: var(--soluk); }
+.kalici-yer { width: 100%; display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.kalici-yer .cubuk { align-self: stretch; }
+.kalici-yer p { font-size: 14px; color: var(--soluk); font-variant-numeric: tabular-nums; }
+.kalici #yukle .alan { max-width: 520px; }
+.kalici-kunye { width: 100%; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 0; font-size: 15px; }
+.kalici-kunye dt { color: var(--soluk); }
+.kalici-kunye dd { margin: 0; color: var(--murekkep); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kalici-satir .surum-rozet { font-size: 12px; font-weight: 600; color: var(--vurgu-koyu); background: var(--vurgu-acik); border: 1px solid var(--vurgu-kenar); border-radius: 999px; padding: 1px 10px; white-space: nowrap; }
+.kalici-satir .kalici-paket { font: 500 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.kalici-satir .islem { flex-wrap: wrap; }
+.kalici-bos { border-top: 0; padding: 14px 4px; }
+.kalici-bos[hidden] { display: none; }
+.onay-kutusu #onay-duzen { display: flex; flex-direction: column; gap: 12px; }
+.onay-kutusu #onay-duzen[hidden] { display: none; }

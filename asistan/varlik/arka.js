@@ -82,7 +82,8 @@ const HATA_KODLARI = {
 };
 
 /** Veri tabanındaki işlevlerin kendi verdiği hatalar (raise exception '…'). */
-const ISLEV_HATALARI = new Set(['engelli', 'cok-istek', 'yetki-yok', 'konu-yok', 'gecersiz', 'kullanici-yok', 'yonetici-korunur', 'foto-kaldi', 'kod-gerek', 'eski-surum', 'dosya-yok', 'surum-yok']);
+const ISLEV_HATALARI = new Set(['engelli', 'cok-istek', 'yetki-yok', 'konu-yok', 'gecersiz', 'kullanici-yok', 'yonetici-korunur', 'foto-kaldi', 'kod-gerek', 'eski-surum', 'dosya-yok', 'surum-yok',
+  'imza-baska', 'liste-dolu', 'yer-yok', 'uygulama-yok']);
 
 async function istek(yol, { yontem = 'GET', govde, dosya, jeton, basliklar = {}, dosyaDon = false } = {}) {
   if (!ayarli()) throw new ArkaHata('ayarsiz');
@@ -361,6 +362,58 @@ export const surumDurumu = (kod, durum) => islev('surum_durum', { p_kod: kod, p_
 /** Dönen: { secili: [kimlik…], degisti } ya da hiç kaydedilmediyse null. */
 export const izinSecimi = async () => liste(await istek('/rest/v1/izin_secimi?select=secili,degisti&limit=1'))[0] || null;
 export const izinSecimiYaz = (secili) => islev('izin_secimi_yaz', { p_secili: secili });
+
+// ---- Kalıcı uygulamalar: Asistan kurulan her arabada Uygulama Depo'da hazır çıkan uygulamalar (okuması herkese açık, yazması kodla doğrulanmış yöneticiye)
+const KALICI_ALANLARI = 'paket,ad,aciklama,surum_kodu,surum_adi,boy,sha256,imza,parca,yol,sira,eklendi,degisti';
+export const KALICI_PARCA = 2 * 1024 * 1024;
+/** Liste, sırasıyla (giriş gerekmez). */
+export const kaliciUygulamalar = async () => liste(await istek(`/rest/v1/kalici_uygulamalar?select=${KALICI_ALANLARI}&order=sira.asc,eklendi.asc&limit=100`));
+/** Bir uygulama dosyasının depodaki klasörü: sunucudaki işlev de aynı adı kurar. */
+export const kaliciYol = (paket, surumKodu, sha256) => `${paket}/${surumKodu}-${sha256.slice(0, 16)}`;
+/** Depo hizmetine giriş yapanın adına istek: hizmet asıl durumu gövdede "statusCode" ile söyler. Dönen: { tamam, durum, hata }. */
+async function depoIstegi(yontem, yol, { dosya, govde } = {}) {
+  const j = await jeton();
+  let y;
+  try {
+    y = await fetch(AYAR.url + '/storage/v1/object/' + yol, {
+      method: yontem,
+      headers: { apikey: AYAR.anahtar, Authorization: 'Bearer ' + j, 'Content-Type': dosya ? 'application/octet-stream' : 'application/json' },
+      body: dosya || JSON.stringify(govde),
+      cache: 'no-store',
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    });
+  } catch {
+    throw new ArkaHata('ag');
+  }
+  let v = {};
+  try {
+    v = (await y.json()) || {};
+  } catch {
+    /* gövdesiz yanıt */
+  }
+  return { tamam: y.ok, durum: String(v.statusCode || y.status), hata: String(v.error || '') };
+}
+/** Dosyanın bir parçasını yükler (Blob). Aynı parça daha önce yüklendiyse yeniden yüklemez. */
+export async function kaliciParcaYukle(yol, no, parca) {
+  const s = await depoIstegi('POST', `kalici/${yol}/${no}`, { dosya: parca });
+  if (s.tamam || s.durum === '409' || s.hata === 'Duplicate') return;
+  if (s.durum === '401') throw new ArkaHata('oturum-yok');
+  if (s.durum === '403') throw new ArkaHata('kod-gerek'); // yükleme kuralı: kodun süresi geçmiş
+  if (s.durum === '429') throw new ArkaHata('cok-istek');
+  throw new ArkaHata('sunucu', s.durum);
+}
+export const kaliciYayinla = (u) => islev('kalici_yayinla', { p_paket: u.paket, p_ad: u.ad, p_aciklama: u.aciklama || '', p_surum_kodu: u.surumKodu, p_surum_adi: u.surum || '', p_boy: u.boy, p_sha256: u.sha256, p_imza: u.imza || '', p_parca: u.parca });
+export const kaliciDuzenle = (paket, ad, aciklama) => islev('kalici_duzenle', { p_paket: paket, p_ad: ad, p_aciklama: aciklama || '' });
+export const kaliciKaldir = (paket) => islev('kalici_kaldir', { p_paket: paket });
+/** Depoda kalmış, listedeki hiçbir uygulamaya ait olmayan eski parçaların adları. */
+export const kaliciCop = async () => liste(await islev('kalici_cop', {})).filter((x) => typeof x === 'string');
+/** Parçaları depodan siler (listedeki bir uygulamanın parçasına sunucu izin vermez). Silinemeyen sessizce kalır; sonraki temizlikte yeniden denenir. */
+export async function kaliciParcaSil(adlar) {
+  for (let i = 0; i < adlar.length; i += 100) {
+    await depoIstegi('DELETE', 'kalici', { govde: { prefixes: adlar.slice(i, i + 100) } }).catch(() => {});
+  }
+}
 
 /** Kurulum dosyasını yükler. ilerleme(oran). Aynı dosya daha önce yüklendiyse yeniden yüklemez. */
 export async function surumYukle(kod, sha256, dosya, ilerleme) {

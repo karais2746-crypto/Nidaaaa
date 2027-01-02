@@ -59,7 +59,7 @@ function isaretle(alan, kotu) {
 // ------------------------------------------------------------------ hesabım
 
 /** Destek hattından ya da panelden gelindiyse girişten sonra oraya dönülür (yalnız bu sayfalar). */
-const DONUS = { hat: '../hat/', yonetici: '../yonetici/', kullanicilar: '../yonetici/kullanicilar/', surumler: '../yonetici/surumler/', izinler: '../yonetici/izinler/' }[new URLSearchParams(location.search).get('donus')];
+const DONUS = { hat: '../hat/', yonetici: '../yonetici/', kullanicilar: '../yonetici/kullanicilar/', surumler: '../yonetici/surumler/', izinler: '../yonetici/izinler/', uygulamalar: '../yonetici/uygulamalar/' }[new URLSearchParams(location.search).get('donus')];
 
 function okunmamisGoster(secici, sayi, yazi) {
   const e = bul(secici);
